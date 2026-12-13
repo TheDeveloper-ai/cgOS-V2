@@ -45,9 +45,15 @@
   
  <article id="lock-ui">
     <div class="lock-content">
-      <div class="l-day" id="lock-day-large">FRIDAY</div>
-      <div class="l-date" id="lock-date">03 APRIL, 2026.</div>
-      <div class="l-time" id="lock-time">- 08:43 -</div>
+      <div class="hud-time lock-hud-time" id="lock-time">00:00:00</div>
+      <div class="hud-meta lock-hud-meta">
+        <span class="hud-date" id="lock-date">-- --- ----</span>
+        <span class="hud-divider" aria-hidden="true">•</span>
+        <span class="hud-battery" id="lock-battery">
+          <i class="fas fa-battery-full" id="lock-battery-icon" aria-hidden="true"></i>
+          <span id="lock-battery-pct">--%</span>
+        </span>
+      </div>
     </div>
   </article>
 </main>

@@ -378,23 +378,26 @@ function drawCinePulseFrame(cvs) {
     let px = (animatedWpState.mouseX - 0.5) * 32;
     let py = (animatedWpState.mouseY - 0.5) * 20;
 
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
     let bgGrad = ctx.createRadialGradient(w * 0.5 + px, h * 0.45 + py, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
-    bgGrad.addColorStop(0, '#141925');
-    bgGrad.addColorStop(0.45, '#090b10');
-    bgGrad.addColorStop(1, '#020203');
+    bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.045)');
+    bgGrad.addColorStop(0.45, 'rgba(18, 18, 18, 0.35)');
+    bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle breathing cinema aura behind lockscreen clock
+    // Subtle breathing monochrome aura behind lockscreen clock
     let pulse = 0.5 + 0.5 * Math.sin(t * 1.4);
     let aura = ctx.createRadialGradient(w * 0.5 + px * 0.5, h * 0.5 + py * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * (0.32 + pulse * 0.06));
-    aura.addColorStop(0, 'rgba(195, 220, 255, ' + (0.14 + pulse * 0.06) + ')');
-    aura.addColorStop(0.55, 'rgba(130, 160, 210, 0.04)');
+    aura.addColorStop(0, 'rgba(255, 255, 255, ' + (0.075 + pulse * 0.04) + ')');
+    aura.addColorStop(0.55, 'rgba(255, 255, 255, 0.02)');
     aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, w, h);
 
-    // Perspective horizon cyber-grid at the bottom
+    // Perspective horizon grid at the bottom
     let horizonY = h * 0.58;
     let vanishX = w * 0.5 + px * 0.7;
     ctx.save();
@@ -406,7 +409,7 @@ function drawCinePulseFrame(cvs) {
     ctx.lineWidth = 1;
     for(let i = -gridLines; i <= gridLines; i++) {
         let ratio = i / gridLines;
-        ctx.strokeStyle = 'rgba(200, 220, 255, ' + (0.12 - Math.abs(ratio) * 0.08) + ')';
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.09 - Math.abs(ratio) * 0.06) + ')';
         ctx.beginPath();
         ctx.moveTo(vanishX + ratio * 60, horizonY);
         ctx.lineTo(vanishX + ratio * w * 1.15, h + 10);
@@ -419,7 +422,7 @@ function drawCinePulseFrame(cvs) {
         let p = (r + scroll) / rows;
         let depth = Math.pow(p, 2.2);
         let y = horizonY + depth * (h - horizonY);
-        ctx.strokeStyle = 'rgba(210, 230, 255, ' + (depth * 0.16) + ')';
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (depth * 0.13) + ')';
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
@@ -430,7 +433,7 @@ function drawCinePulseFrame(cvs) {
     // Horizon glow line
     let hGrad = ctx.createLinearGradient(0, horizonY, w, horizonY);
     hGrad.addColorStop(0, 'rgba(255,255,255,0)');
-    hGrad.addColorStop(0.5, 'rgba(215, 230, 255, 0.28)');
+    hGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.22)');
     hGrad.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.strokeStyle = hGrad;
     ctx.lineWidth = 1.5;
@@ -447,7 +450,7 @@ function drawCinePulseFrame(cvs) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(t * 0.18);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 1.2;
     ctx.setLineDash([14, 10, 4, 10]);
     ctx.beginPath();
@@ -456,7 +459,7 @@ function drawCinePulseFrame(cvs) {
 
     ctx.rotate(-t * 0.32);
     ctx.setLineDash([40, 24]);
-    ctx.strokeStyle = 'rgba(190, 215, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, baseR * 1.18, 0, Math.PI * 2);
@@ -467,7 +470,7 @@ function drawCinePulseFrame(cvs) {
         let ang = t * 0.55 + (k * Math.PI * 2) / 3;
         let ox = Math.cos(ang) * (baseR * 1.18);
         let oy = Math.sin(ang) * (baseR * 1.18);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
         ctx.beginPath();
         ctx.arc(ox, oy, 2.3, 0, Math.PI * 2);
         ctx.fill();
@@ -486,7 +489,7 @@ function drawCinePulseFrame(cvs) {
 
         let sx = p.x * w + px * (p.r * 0.25);
         let sy = p.y * h + py * (p.r * 0.25);
-        ctx.fillStyle = 'rgba(225, 238, 255, ' + p.a + ')';
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + p.a + ')';
         ctx.beginPath();
         ctx.arc(sx, sy, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -499,8 +502,8 @@ function drawCinePulseFrame(cvs) {
             let dy = sy - qy;
             let distSq = dx * dx + dy * dy;
             if(distSq < 15000) {
-                let alpha = (1 - distSq / 15000) * 0.14;
-                ctx.strokeStyle = 'rgba(210, 228, 255, ' + alpha + ')';
+                let alpha = (1 - distSq / 15000) * 0.12;
+                ctx.strokeStyle = 'rgba(255, 255, 255, ' + alpha + ')';
                 ctx.lineWidth = 0.8;
                 ctx.beginPath();
                 ctx.moveTo(sx, sy);
@@ -514,7 +517,7 @@ function drawCinePulseFrame(cvs) {
     let scanY = ((t * 95) % (h + 180)) - 90;
     let scanGrad = ctx.createLinearGradient(0, scanY - 60, 0, scanY + 60);
     scanGrad.addColorStop(0, 'rgba(255,255,255,0)');
-    scanGrad.addColorStop(0.5, 'rgba(210, 230, 255, 0.045)');
+    scanGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.035)');
     scanGrad.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = scanGrad;
     ctx.fillRect(0, scanY - 60, w, 120);
@@ -585,57 +588,58 @@ function updateWallpaperLoop() {
 
 function updateClock() {
     let n = new Date();
-    let dArr = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-    let mArr = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
     let mShort = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
     
     let hrs = n.getHours().toString().padStart(2, '0');
     let min = n.getMinutes().toString().padStart(2, '0');
     let sec = n.getSeconds().toString().padStart(2, '0');
     let dNum = n.getDate().toString().padStart(2, '0');
-    let dName = dArr[n.getDay()];
     let yr = n.getFullYear();
+    let timeStr = hrs + ':' + min + ':' + sec;
+    let dateStr = dNum + ' ' + mShort[n.getMonth()] + ' ' + yr;
     
-    let lDay = document.getElementById('lock-day-large');
     let lDat = document.getElementById('lock-date');
     let lTim = document.getElementById('lock-time');
     let hTim = document.getElementById('hud-time');
     let hDat = document.getElementById('hud-date');
     
-    if(lDay) lDay.innerText = dName;
-    if(lDat) lDat.innerText = dNum + ' ' + mArr[n.getMonth()] + ', ' + yr + '.';
-    if(lTim) lTim.innerText = '- ' + hrs + ':' + min + ' -';
-    if(hTim) hTim.innerText = hrs + ':' + min + ':' + sec;
-    if(hDat) hDat.innerText = dNum + ' ' + mShort[n.getMonth()] + ' ' + yr;
+    if(lTim) lTim.innerText = timeStr;
+    if(lDat) lDat.innerText = dateStr;
+    if(hTim) hTim.innerText = timeStr;
+    if(hDat) hDat.innerText = dateStr;
 }
 setInterval(updateClock, 1000);
 
 function updateBatteryUI(battery) {
-    let pctEl = document.getElementById('hud-battery-pct');
-    let iconEl = document.getElementById('hud-battery-icon');
-    let wrapEl = document.getElementById('hud-battery');
-    if(!pctEl || !iconEl || !wrapEl) return;
+    let prefixes = ['hud', 'lock'];
+    for(let i = 0; i < prefixes.length; i++) {
+        let p = prefixes[i];
+        let pctEl = document.getElementById(p + '-battery-pct');
+        let iconEl = document.getElementById(p + '-battery-icon');
+        let wrapEl = document.getElementById(p + '-battery');
+        if(!pctEl || !iconEl || !wrapEl) continue;
 
-    if(!battery) {
-        pctEl.innerText = 'AC';
-        iconEl.className = 'fas fa-plug';
-        wrapEl.classList.remove('charging');
-        return;
-    }
+        if(!battery) {
+            pctEl.innerText = 'AC';
+            iconEl.className = 'fas fa-plug';
+            wrapEl.classList.remove('charging');
+            continue;
+        }
 
-    let pct = Math.round(battery.level * 100);
-    pctEl.innerText = pct + '%';
+        let pct = Math.round(battery.level * 100);
+        pctEl.innerText = pct + '%';
 
-    if(battery.charging) {
-        wrapEl.classList.add('charging');
-        iconEl.className = 'fas fa-bolt';
-    } else {
-        wrapEl.classList.remove('charging');
-        if(pct >= 88) iconEl.className = 'fas fa-battery-full';
-        else if(pct >= 63) iconEl.className = 'fas fa-battery-three-quarters';
-        else if(pct >= 38) iconEl.className = 'fas fa-battery-half';
-        else if(pct >= 13) iconEl.className = 'fas fa-battery-quarter';
-        else iconEl.className = 'fas fa-battery-empty';
+        if(battery.charging) {
+            wrapEl.classList.add('charging');
+            iconEl.className = 'fas fa-bolt';
+        } else {
+            wrapEl.classList.remove('charging');
+            if(pct >= 88) iconEl.className = 'fas fa-battery-full';
+            else if(pct >= 63) iconEl.className = 'fas fa-battery-three-quarters';
+            else if(pct >= 38) iconEl.className = 'fas fa-battery-half';
+            else if(pct >= 13) iconEl.className = 'fas fa-battery-quarter';
+            else iconEl.className = 'fas fa-battery-empty';
+        }
     }
 }
 
