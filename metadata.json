@@ -1,0 +1,8 @@
+{
+  "name": "cgOS V2",
+  "description": "cgOS web desktop featuring Search EDU and Homework Learner AI tutor with live tab screen sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

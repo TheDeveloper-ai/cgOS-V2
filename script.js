@@ -1,25 +1,16 @@
-var _SYSTEM_PATHS = ["C:/Windows/System32/kernel32.dll", "/var/www/html/cine-os/", "https://cine-os.local/api/v1/auth"];
+var _SYSTEM_PATHS = ["C:/Windows/System32/kernel32.dll", "/var/www/html/cgos/", "https://cgos.local/api/v1/auth"];
 var _devBuildVer = "3.0.1";
 
 var APPS = {
-    'cine': {title: 'CINE // HUB', path: 'script/Apps/Cine/index.html', icon: 'https://cdn.worldvectorlogo.com/logos/netflix-logo-icon.svg', pinned: true},
-    'term': {title: 'Spotify', path: 'script/Apps/Spotify/index.html', icon: 'https://cdn.pixabay.com/photo/2016/10/22/00/15/spotify-1759471_1280.jpg', pinned: true},
-    'files': {title: 'PS5 Emu', path: 'script/Apps/Ps5/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-OeL_be7RFaoHi3PswkuAR5XcMgBNRDynsg&s', pinned: true},
-    'web': {title: 'Cine-Web', path: 'script/Apps/Web/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeD89ZcX5W1FBtal7RerasT27q-OmZqnBixQ&s', pinned: true},
-    'settings': {title: 'CONFIG', internal: true, icon: 'https://cdn.iconscout.com/icon/free/png-256/free-apple-settings-icon-svg-download-png-493162.png', pinned: true},
-    'discord': {title: 'Discord', path: 'script/Apps/Discord/index.html', icon: 'https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png', pinned: false},
-    'roblox': {title: 'Roblox', path: 'script/Apps/Roblox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9KvNyFWMg_bjo_q_1IVLKFWbfCeonn2qDow&s', pinned: false},
-    'android': {title: 'Android', path: 'script/Apps/Android/index.html', icon: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/android-icon.png', pinned: false},
-    'ciniai': {title: 'Cini AI', path: 'script/Apps/Cini/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkLXhvns5Rrdf-XBNlWcPIRh0hlJfWnEtBWg&s', pinned: false},
-    'VM': {title: 'Windows Virtual-Machine', path: 'script/Apps/VM/index.html', icon: 'https://static1.squarespace.com/static/68e69c83884dc82cc035a923/69454e29c6db7516b2566fca/69454e32c6db7516b256749a/1766149682532/Virtualbox_logo.png?format=original', pinned: false},
-    'crunchyroll': {title: 'CrunchyRoll', path: 'script/Apps/Crunchy/index.html', icon: 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/a0a4547a-06c5-4740-b87a-ca9c4fa0171e/dduaesk-2b3e85d2-3116-4eb5-8260-f413d1fc670e.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9hMGE0NTQ3YS0wNmM1LTQ3NDAtYjg3YS1jYTljNGZhMDE3MWUvZGR1YWVzay0yYjNlODVkMi0zMTE2LTRlYjUtODI2MC1mNDEzZDFmYzY3MGUucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.vReffTSSKpde4w8EwFxz_CttxlLay8fXOq0goYh6rsg', pinned: false},
-    'Geforce': {title: 'GEFORCE NOW', path: 'script/Apps/Geforce/index.html', icon: 'https://play-lh.googleusercontent.com/_-b_HQXrVyyhZSHj_BoE9u_-cxkcHDH_yLX5rDjJsFMIfsCNQs9F3QP4JvEFcWaSIz0=w240-h480-rw', pinned: false},
-    'Fortnite': {title: 'Fortnite', path: 'script/Apps/Fortnite/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShiXrQ-cvZeDyQNPIZCv_hsaUCAe5j_rXJ7Q&s', pinned: false},
-    'RocketL': {title: 'Rocket League', path: 'script/Apps/RocketL/index.html', icon: 'https://ygo-assets-entities-us.yougov.net/87bb7a16-2b62-11e8-82b1-37bb0d207ced.jpg?zcw=518&zch=518&zct=10&zcl=0', pinned: false},
-    'Xbox': {title: 'Xbox', path: 'script/Apps/Xbox/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRknRQh-WRK4F75YB3EAlfrsqAk66Xjn45sBg&s', pinned: false},
+    'searchedu': {
+        title: 'Search EDU',
+        path: 'script/Apps/SearchEDU/index.html',
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23111' stroke='%23444' stroke-width='2'/><circle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='4'/><line x1='37' y1='37' x2='48' y2='48' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>",
+        pinned: true
+    }
 };
 
-var savedPins = localStorage.getItem('c_pins_v2');
+var savedPins = localStorage.getItem('cgos_pins_v1');
 if(savedPins) {
     let p = JSON.parse(savedPins);
     for(let k in p) {
@@ -30,16 +21,16 @@ if(savedPins) {
 function syncPins() {
     let obj = {};
     for(let k in APPS) obj[k] = APPS[k].pinned;
-    localStorage.setItem('c_pins_v2', JSON.stringify(obj));
+    localStorage.setItem('cgos_pins_v1', JSON.stringify(obj));
 }
 
 var wallpaperRegistry = {
-    "CinePulse": {id: "CinePulse", name: "Cine-OS Pulse", type: "animated", locked: false},
+    "cgOSPulse": {id: "cgOSPulse", name: "cgOS Pulse", type: "animated", locked: false},
     "Default": {id: "Default", name: "Desktop Lines", url: "Videos/Desktop.mp4", locked: false},
     "BlackHole": {id: "BlackHole", name: "Black Hole", url: "Videos/BlackHole.mp4", locked: false},
     "33A56": {id: "hunt_trait", name: "Hunt Showdown", url: "Videos/33A56.mp4", locked: true},
     "45E33": {id: "45E33", name: "45E33", url: "Videos/45E33.mp4", locked: false},
-    "55Cine": {id: "55Cine", name: "Cine 55", url: "Videos/55Cine.PNG", locked: false},
+    "55cgOS": {id: "55cgOS", name: "cgOS 55", url: "Videos/55Cine.PNG", locked: false},
     "92Med": {id: "92Med", name: "92 Med", url: "Videos/92Med.MOV", locked: false},
     "99Med": {id: "99Med", name: "99 Med", url: "Videos/99Med.mp4", locked: false},
     "Brother": {id: "Brother", name: "Brother", url: "Videos/Brother.mp4", locked: false},
@@ -57,7 +48,7 @@ var wallpaperRegistry = {
     "Yuta": {id: "Yuta", name: "Yuta", url: "Videos/Yuta.mp4", locked: false}
 };
 
-var sysConfig = JSON.parse(localStorage.getItem('cine_sys_config')) || {};
+var sysConfig = JSON.parse(localStorage.getItem('cgos_sys_config')) || {};
 if(sysConfig.optBg === undefined) sysConfig.optBg = false;
 if(sysConfig.shortBoot === undefined) sysConfig.shortBoot = false;
 if(sysConfig.wpLoop === undefined) sysConfig.wpLoop = true;
@@ -65,18 +56,18 @@ if(sysConfig.idleLock === undefined) sysConfig.idleLock = false;
 if(sysConfig.redirectConfirm === undefined) sysConfig.redirectConfirm = false; 
 if(!sysConfig.panicKey) sysConfig.panicKey = '`';
 if(!sysConfig.homeWallpaper || !wallpaperRegistry[sysConfig.homeWallpaper]) sysConfig.homeWallpaper = 'Default';
-if(!sysConfig.lockWallpaper || sysConfig.lockWallpaper === 'green' || !wallpaperRegistry[sysConfig.lockWallpaper]) sysConfig.lockWallpaper = 'CinePulse';
+if(!sysConfig.lockWallpaper || sysConfig.lockWallpaper === 'green' || !wallpaperRegistry[sysConfig.lockWallpaper]) sysConfig.lockWallpaper = 'cgOSPulse';
 if(!sysConfig.cloak) sysConfig.cloak = 'none';
 
 window.updateSysSetting = function(key, value) {
     sysConfig[key] = value;
-    localStorage.setItem('cine_sys_config', JSON.stringify(sysConfig));
+    localStorage.setItem('cgos_sys_config', JSON.stringify(sysConfig));
     if(key === 'optBg') applySystemSettings();
     if(key === 'wpLoop') updateWallpaperLoop();
 };
 
 var cloaks = {
-    none: {title: "Cine-OS", icon: ""},
+    none: {title: "cgOS", icon: ""},
     google: {title: "Google", icon: "https://www.google.com/favicon.ico"},
     drive: {title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"},
     canvas: {title: "Dashboard", icon: "https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico"},
@@ -85,7 +76,7 @@ var cloaks = {
 
 window.updateCloak = function(key) {
     sysConfig.cloak = key;
-    localStorage.setItem('cine_sys_config', JSON.stringify(sysConfig));
+    localStorage.setItem('cgos_sys_config', JSON.stringify(sysConfig));
     applyCloak();
 };
 
@@ -103,7 +94,7 @@ function applyCloak() {
         n.href = sel.icon;
         document.getElementsByTagName('head')[0].appendChild(n);
     } else {
-        document.title = "Cine-OS";
+        document.title = "cgOS";
     }
 }
 setInterval(applyCloak, 2000);
@@ -315,7 +306,7 @@ window.unlockSystem = function() {
             if(bV.style.display !== 'none') bV.play().catch(function(e){});
         }
         if(!welcomeShown) {
-            showNotification("Welcome To Cine V2", "Checkout Settings for FAQ!");
+            showNotification("Welcome To cgOS V2", "Search EDU is ready!");
             welcomeShown = true;
         }
     }, 600);
@@ -355,17 +346,17 @@ function ensureAnimatedWpInit() {
         let lockScr = document.getElementById('lock-screen');
         let lockActive = lockScr && lockScr.classList.contains('active');
         if(activeAnimatedCanvases.lock && lockActive) {
-            drawCinePulseFrame(document.getElementById('lock-fx'));
+            drawCgOSPulseFrame(document.getElementById('lock-fx'));
         }
         if(activeAnimatedCanvases.bg && isDesktopActive && !sysConfig.optBg) {
-            drawCinePulseFrame(document.getElementById('bg-fx'));
+            drawCgOSPulseFrame(document.getElementById('bg-fx'));
         }
         requestAnimationFrame(renderAnimatedFrame);
     }
     requestAnimationFrame(renderAnimatedFrame);
 }
 
-function drawCinePulseFrame(cvs) {
+function drawCgOSPulseFrame(cvs) {
     if(!cvs) return;
     let w = window.innerWidth || 1280;
     let h = window.innerHeight || 720;
@@ -442,7 +433,7 @@ function drawCinePulseFrame(cvs) {
     ctx.lineTo(w, horizonY);
     ctx.stroke();
 
-    // Concentric orbital Cine-OS rings centered behind lock UI
+    // Concentric orbital cgOS rings centered behind lock UI
     let cx = w * 0.5 + px * 0.35;
     let cy = h * 0.5 + py * 0.35;
     let baseR = Math.min(w, h) * 0.25;
@@ -536,7 +527,7 @@ function applyWallpaperEntry(entry, isBg) {
         if(isBg) activeAnimatedCanvases.bg = true;
         else activeAnimatedCanvases.lock = true;
         ensureAnimatedWpInit();
-        drawCinePulseFrame(fxEl);
+        drawCgOSPulseFrame(fxEl);
         return;
     }
 
@@ -566,7 +557,7 @@ function applyMediaToElements(url, vidEl, imgEl, isBg) {
 
 function initWallpapers() {
     let homeEntry = wallpaperRegistry[sysConfig.homeWallpaper] || wallpaperRegistry['Default'];
-    let lockEntry = wallpaperRegistry[sysConfig.lockWallpaper] || wallpaperRegistry['CinePulse'];
+    let lockEntry = wallpaperRegistry[sysConfig.lockWallpaper] || wallpaperRegistry['cgOSPulse'];
 
     applyWallpaperEntry(homeEntry, true);
     applyWallpaperEntry(lockEntry, false);
@@ -679,29 +670,14 @@ setInterval(function() {
     }
 }, 1000);
 
-window.launchLastPlayed = function() { toggleApp('files'); };
-window.resumeSpotify = function() { toggleApp('term'); };
+window.launchLastPlayed = function() { toggleApp('searchedu'); };
 window.openUpdateLog = function() {
     let u = document.getElementById('update-modal');
     if(u && u.showModal) u.showModal();
     else if(u) u.style.display = 'flex';
 };
 
-function updateSidebarData() {
-    try {
-        let ps = JSON.parse(localStorage.getItem('ps_purchased'));
-        if(ps && ps.length > 0) document.getElementById('last-game-name').innerText = "PS5 Library Ready";
-        let sp = JSON.parse(localStorage.getItem('cinify_cache'));
-        if(sp) {
-            let k = Object.keys(sp);
-            if(k.length > 0) {
-                document.getElementById('spotify-track-name').innerText = sp[k[k.length-1]].title || "Liked Song";
-                if(sp[k[k.length-1]].cover) document.getElementById('spotify-album-art').src = sp[k[k.length-1]].cover;
-            }
-        }
-    } catch(e) {}
-}
-setInterval(updateSidebarData, 5000);
+function updateSidebarData() {}
 
 function populateDrawer() {
     let g = document.getElementById('drawer-grid');
@@ -784,7 +760,7 @@ function openWindow(id) {
         win.className = 'window active header-visible';
         win.style.zIndex = ++highestZ;
         
-        let iframeStr = dat.internal ? '<iframe id="frame-' + id + '"></iframe>' : '<iframe id="frame-' + id + '" src="' + dat.path + '"></iframe>';
+        let iframeStr = dat.internal ? '<iframe id="frame-' + id + '"></iframe>' : '<iframe id="frame-' + id + '" src="' + dat.path + '" allowfullscreen allow="display-capture; autoplay; fullscreen; gamepad; microphone; camera; clipboard-read; clipboard-write"></iframe>';
         
         win.innerHTML = '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
         
@@ -838,7 +814,7 @@ function openWindow(id) {
                     <div class="setting-card">
                         <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
                         <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (Cine-OS)</option>
+                            <option value="none">None (cgOS)</option>
                             <option value="google">Google</option>
                             <option value="drive">Google Drive</option>
                             <option value="canvas">Canvas</option>
@@ -940,10 +916,10 @@ document.addEventListener('mouseover', function(e) {
     }
 });
 
-var desktopLayout = JSON.parse(localStorage.getItem('cine_desktop_v2')) || [];
+var desktopLayout = JSON.parse(localStorage.getItem('cgos_desktop_v1')) || [];
 
 function saveDesktop() {
-    localStorage.setItem('cine_desktop_v2', JSON.stringify(desktopLayout));
+    localStorage.setItem('cgos_desktop_v1', JSON.stringify(desktopLayout));
     loadDesktop();
 }
 
@@ -1233,7 +1209,7 @@ window.toggleDesktopSize = function(l) {
     document.getElementById('desktop-context-menu').style.display = 'none';
 };
 
-var unlockedWallpapers = JSON.parse(localStorage.getItem('cine_unlocked_wp')) || ['default'];
+var unlockedWallpapers = JSON.parse(localStorage.getItem('cgos_unlocked_wp')) || ['default'];
 window.wpMode = 'both';
 
 function setWallpaper(k, noti=false) {
@@ -1242,7 +1218,7 @@ function setWallpaper(k, noti=false) {
     
     if(noti && d.locked && !unlockedWallpapers.includes(d.id)) {
         unlockedWallpapers.push(d.id);
-        localStorage.setItem('cine_unlocked_wp', JSON.stringify(unlockedWallpapers));
+        localStorage.setItem('cgos_unlocked_wp', JSON.stringify(unlockedWallpapers));
         alert("Wallpaper: [ " + d.name + " ] Unlocked.");
     }
     
@@ -1367,83 +1343,11 @@ if(cvsSnow) {
     drawSnow();
 }
 
-var MODES = ['FAST', 'THINKING', 'LIVE'];
-var cMode = 0;
-var isCiriActive = false;
-var holdTimer = null;
-var hasBootCiri = false;
-var expectKey = false;
-var sStream = null;
-var cImgB64 = null;
-var cImgMime = null;
 
-function checkApiKey() {
-    let st = document.getElementById('status-text');
-    let si = document.getElementById('status-icon');
-    if(!st) return;
-    if(localStorage.getItem('ciri_key')) {
-        st.textContent = "Secure"; st.className = "secure";
-        si.innerHTML = '<svg class="secure-svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>';
-    } else {
-        st.textContent = "Unstable"; st.className = "unstable";
-        si.innerHTML = '<svg class="unstable-svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
-    }
-}
-checkApiKey();
-
-window.autoGrow = function(el) { el.style.height = "5px"; el.style.height = (el.scrollHeight) + "px"; };
-
-window.addEventListener('keydown', function(e) {
-    if(e.altKey && (e.code === 'KeyS' || e.key.toLowerCase() === 's')) {
-        if(!holdTimer && !isCiriActive) {
-            holdTimer = setTimeout(function() {
-                document.body.classList.add('ciri-active');
-                isCiriActive = true;
-                let cInp = document.getElementById('chat-input');
-                if(!hasBootCiri) {
-                    let bs = document.getElementById('ciri-boot-screen');
-                    if(bs) bs.style.display = 'flex';
-                    setTimeout(function(){ document.getElementById('boot-ciri-text').classList.add('typing'); }, 300);
-                    setTimeout(function(){ document.getElementById('boot-sub-text').classList.add('show'); }, 1100);
-                    setTimeout(function() {
-                        document.getElementById('boot-loader').style.opacity = '1';
-                        setTimeout(function() {
-                            document.getElementById('boot-status-text').textContent = "Connection Established.";
-                            document.getElementById('boot-spinner').style.display = 'none';
-                            setTimeout(function() {
-                                bs.style.filter = 'blur(10px)'; bs.style.opacity = '0';
-                                setTimeout(function() {
-                                    bs.style.display = 'none';
-                                    hasBootCiri = true;
-                                    if(cInp) cInp.focus();
-                                }, 800);
-                            }, 1800);
-                        }, 1000);
-                    }, 2200);
-                } else {
-                    setTimeout(function(){ if(cInp) cInp.focus(); }, 100);
-                }
-            }, 2000);
-        }
-    } else if(e.code === 'Escape' && isCiriActive) {
-        closeCiri();
-    }
-});
-
-window.addEventListener('keyup', function(e) {
-    if(e.code === 'KeyS' || e.key.toLowerCase() === 's' || e.key === 'Alt') {
-        clearTimeout(holdTimer); holdTimer = null;
-    }
-});
-
-window.closeCiri = function() {
-    document.body.classList.remove('ciri-active');
-    isCiriActive = false;
-};
 
 var aMedia = null;
 var nHide;
-var cNoti = document.getElementById('cine-noti');
+var cNoti = document.getElementById('cgos-noti');
 
 function showNoti() {
     if(!cNoti) return;
@@ -1619,7 +1523,7 @@ function chkFps() {
             fLC++;
             if(fLC >= 5 && !sysConfig.optBg) {
                 sysConfig.optBg = true;
-                localStorage.setItem('cine_sys_config', JSON.stringify(sysConfig));
+                localStorage.setItem('cgos_sys_config', JSON.stringify(sysConfig));
                 let bv = document.getElementById('bg-video');
                 let lv = document.getElementById('lock-video');
                 if(bv) bv.pause();

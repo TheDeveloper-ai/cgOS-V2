@@ -1,5 +1,5 @@
 {
-  "name": "cineos",
+  "name": "cgos",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -9,7 +9,6 @@
     "lint": "node --check server.js"
   },
   "dependencies": {
-    "@mercuryworkshop/wisp-js": "^0.5.4",
     "express": "^5.3.0"
   }
 }
