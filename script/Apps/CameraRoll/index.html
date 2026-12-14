@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cgOS Camera Roll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="../shared/cameraRollDb.js"></script>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #101114;
+      --surface-2: #181a1f;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f5f5f7;
+      --muted: #9295a0;
+      --accent: #f2b705;
+      --danger: #e11d48;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Clean 3-zone header */
+    .top-bar {
+      height: 58px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0a0b0d;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s, color 0.14s;
+    }
+    .tab-btn:hover {
+      color: #fff;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #050505;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .stats-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cta-btn {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #050505;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cta-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Gallery Scroll */
+    .gallery-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .media-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      aspect-ratio: 4 / 3;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .media-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .media-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #14161b;
+    }
+
+    .video-fallback-thumb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #14161b;
+      color: var(--muted);
+      font-size: 28px;
+    }
+
+    .card-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 45%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #f4f4f6;
+      font-weight: 600;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: #b4b7c2;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .video-indicator {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(5, 5, 5, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      height: 100%;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      color: var(--muted);
+      padding: 24px;
+    }
+    .empty-state i {
+      font-size: 42px;
+      color: #4b4e59;
+    }
+    .empty-state h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .empty-state p {
+      max-width: 380px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Lightbox Viewer */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 6, 0.96);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lb-top {
+      height: 56px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .lb-meta-line {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lb-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .lb-btn:hover {
+      background: var(--surface-2);
+    }
+    .lb-btn.danger:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .lb-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 64px;
+    }
+
+    .lb-stage img,
+    .lb-stage video {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      outline: none;
+    }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(20, 22, 26, 0.85);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .nav-arrow:hover {
+      background: #fff;
+      color: #050505;
+    }
+    .nav-prev { left: 16px; }
+    .nav-next { right: 16px; }
+
+    .lb-filter-bar {
+      border-top: 1px solid var(--border);
+      background: #0b0c0f;
+      padding: 10px 20px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .lb-filter-bar.open {
+      display: flex;
+    }
+    .re-filter-pill {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .re-filter-pill:hover,
+    .re-filter-pill.active {
+      background: #fff;
+      color: #050505;
+      border-color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #181a1f;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 680px) {
+      .stats-text { display: none; }
+      .top-bar { padding: 0 14px; gap: 10px; }
+      .gallery-scroll { padding: 14px; }
+      .lb-stage { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">Camera Roll</div>
+
+      <div class="filter-tabs" role="tablist" aria-label="Media Filter">
+        <button class="tab-btn active" data-tab="all" role="tab">All</button>
+        <button class="tab-btn" data-tab="photo" role="tab">Photos</button>
+        <button class="tab-btn" data-tab="video" role="tab">Videos</button>
+      </div>
+
+      <div class="top-actions">
+        <span class="stats-text" id="stats-text">0 items</span>
+        <button class="cta-btn" id="btn-launch-camera">
+          <i class="fas fa-camera"></i> Open Camera
+        </button>
+      </div>
+    </header>
+
+    <main class="gallery-scroll" id="gallery-scroll"></main>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <header class="lb-top">
+      <div class="lb-meta-line" id="lb-meta"></div>
+      <div class="lb-actions">
+        <button class="lb-btn" id="btn-lb-refilter" title="Apply Filter Copy">
+          <i class="fas fa-wand-magic-sparkles"></i> Filter Copy
+        </button>
+        <button class="lb-btn" id="btn-lb-download">
+          <i class="fas fa-download"></i> Download
+        </button>
+        <button class="lb-btn danger" id="btn-lb-delete">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+        <button class="lb-btn" id="btn-lb-close" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="lb-stage" id="lb-stage">
+      <button class="nav-arrow nav-prev" id="btn-lb-prev" aria-label="Previous">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <div id="lb-media-mount" style="display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%;"></div>
+      <button class="nav-arrow nav-next" id="btn-lb-next" aria-label="Next">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="lb-filter-bar" id="lb-filter-bar"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const PHOTO_FILTERS = [
+        { id: 'normal', name: 'Normal', css: 'none' },
+        { id: 'vivid', name: 'Vivid', css: 'contrast(1.16) saturate(1.42) brightness(1.04)' },
+        { id: 'noir', name: 'Noir', css: 'grayscale(1) contrast(1.42) brightness(0.95)' },
+        { id: 'warm', name: 'Warm Film', css: 'sepia(0.28) saturate(1.25) contrast(1.08) brightness(1.03)' },
+        { id: 'cool', name: 'Cool Slate', css: 'saturate(0.85) contrast(1.12) hue-rotate(12deg) brightness(0.98)' },
+        { id: 'sepia', name: 'Sepia', css: 'sepia(0.85) contrast(1.12)' },
+        { id: 'invert', name: 'Negative', css: 'invert(1) contrast(1.05)' }
+      ];
+
+      let allItems = [];
+      let currentTab = 'all';
+      let lbIndex = -1;
+      let activeObjectUrl = null;
+      let reFilterOpen = false;
+
+      const galleryScroll = document.getElementById('gallery-scroll');
+      const statsText = document.getElementById('stats-text');
+      const lightbox = document.getElementById('lightbox');
+      const lbMeta = document.getElementById('lb-meta');
+      const lbMount = document.getElementById('lb-media-mount');
+      const lbFilterBar = document.getElementById('lb-filter-bar');
+      const btnRefilter = document.getElementById('btn-lb-refilter');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      function formatSize(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      function formatDur(sec) {
+        const s = Math.max(0, Math.round(sec || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function formatDate(ts) {
+        return new Date(ts).toLocaleString([], {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function getFilteredItems() {
+        if (currentTab === 'all') return allItems;
+        return allItems.filter((it) => it.kind === currentTab);
+      }
+
+      async function loadMedia() {
+        allItems = await window.CameraRollDB.getAllMedia();
+        renderGallery();
+      }
+
+      function renderGallery() {
+        const list = getFilteredItems();
+        const totalBytes = allItems.reduce((acc, it) => acc + (it.sizeBytes || 0), 0);
+        statsText.textContent = `${allItems.length} ${allItems.length === 1 ? 'item' : 'items'} · ${formatSize(totalBytes)}`;
+
+        galleryScroll.innerHTML = '';
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = `
+            <i class="fas fa-photo-film"></i>
+            <h2>${currentTab === 'all' ? 'Your Camera Roll is Empty' : `No ${currentTab}s saved yet`}</h2>
+            <p>Capture photos or record filtered videos in the Camera app and they will appear here automatically.</p>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'cta-btn';
+          btn.innerHTML = '<i class="fas fa-camera"></i> Open Camera';
+          btn.onclick = openCameraApp;
+          empty.appendChild(btn);
+          galleryScroll.appendChild(empty);
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'gallery-grid';
+
+        list.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'media-card';
+          card.onclick = () => openLightbox(idx);
+
+          if (item.thumbDataUrl) {
+            const img = document.createElement('img');
+            img.className = 'media-thumb';
+            img.src = item.thumbDataUrl;
+            img.alt = `${item.kind} captured with ${item.filterName}`;
+            card.appendChild(img);
+          } else {
+            const ph = document.createElement('div');
+            ph.className = 'video-fallback-thumb';
+            ph.innerHTML = '<i class="fas fa-film"></i>';
+            card.appendChild(ph);
+          }
+
+          if (item.kind === 'video') {
+            const badge = document.createElement('div');
+            badge.className = 'video-indicator';
+            badge.innerHTML = `<i class="fas fa-play"></i> ${item.durationSec ? formatDur(item.durationSec) : 'VIDEO'}`;
+            card.appendChild(badge);
+          }
+
+          const scrim = document.createElement('div');
+          scrim.className = 'card-scrim';
+          const meta = document.createElement('div');
+          meta.className = 'card-meta';
+          const fName = document.createElement('span');
+          fName.textContent = item.filterName || 'Normal';
+          const sz = document.createElement('span');
+          sz.textContent = formatSize(item.sizeBytes);
+          meta.append(fName, sz);
+
+          const sub = document.createElement('div');
+          sub.className = 'card-sub';
+          sub.textContent = formatDate(item.createdAt);
+
+          scrim.append(meta, sub);
+          card.appendChild(scrim);
+          grid.appendChild(card);
+        });
+
+        galleryScroll.appendChild(grid);
+      }
+
+      function revokeActiveUrl() {
+        if (activeObjectUrl) {
+          URL.revokeObjectURL(activeObjectUrl);
+          activeObjectUrl = null;
+        }
+      }
+
+      function openLightbox(idx) {
+        const list = getFilteredItems();
+        if (idx < 0 || idx >= list.length) return;
+        lbIndex = idx;
+        reFilterOpen = false;
+        lbFilterBar.classList.remove('open');
+        renderLightboxItem();
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lbMount.innerHTML = '';
+        revokeActiveUrl();
+        lbIndex = -1;
+      }
+
+      function renderLightboxItem() {
+        const list = getFilteredItems();
+        const item = list[lbIndex];
+        if (!item) {
+          closeLightbox();
+          return;
+        }
+        revokeActiveUrl();
+        lbMount.innerHTML = '';
+
+        activeObjectUrl = URL.createObjectURL(item.blob);
+        if (item.kind === 'video') {
+          const vid = document.createElement('video');
+          vid.src = activeObjectUrl;
+          vid.controls = true;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          lbMount.appendChild(vid);
+          btnRefilter.style.display = 'none';
+          lbFilterBar.classList.remove('open');
+        } else {
+          const img = document.createElement('img');
+          img.src = activeObjectUrl;
+          img.alt = 'Captured photo';
+          lbMount.appendChild(img);
+          btnRefilter.style.display = 'inline-flex';
+        }
+
+        const dims = item.width && item.height ? `${item.width}×${item.height} · ` : '';
+        const dur = item.kind === 'video' && item.durationSec ? `${formatDur(item.durationSec)} · ` : '';
+        lbMeta.textContent = `${item.kind === 'video' ? 'Video' : 'Photo'} · ${item.filterName || 'Normal'} · ${dims}${dur}${formatSize(item.sizeBytes)} · ${formatDate(item.createdAt)}`;
+
+        document.getElementById('btn-lb-prev').style.visibility = lbIndex > 0 ? 'visible' : 'hidden';
+        document.getElementById('btn-lb-next').style.visibility = lbIndex < list.length - 1 ? 'visible' : 'hidden';
+      }
+
+      async function saveFilteredCopy(filter) {
+        const list = getFilteredItems();
+        const item = list[lbIndex];
+        if (!item || item.kind !== 'photo') return;
+
+        const img = new Image();
+        const url = URL.createObjectURL(item.blob);
+        img.onload = async () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const cctx = c.getContext('2d');
+          cctx.filter = filter.css;
+          cctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+
+          const tw = 320;
+          const th = Math.round((c.height / Math.max(1, c.width)) * tw);
+          const tc = document.createElement('canvas');
+          tc.width = tw;
+          tc.height = th;
+          tc.getContext('2d').drawImage(c, 0, 0, tw, th);
+          const thumbDataUrl = tc.toDataURL('image/jpeg', 0.8);
+
+          const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+          await window.CameraRollDB.saveMedia({
+            id: crypto.randomUUID(),
+            kind: 'photo',
+            blob,
+            mimeType: 'image/png',
+            thumbDataUrl,
+            filterId: filter.id,
+            filterName: filter.name,
+            width: c.width,
+            height: c.height,
+            durationSec: 0,
+            sizeBytes: blob.size,
+            createdAt: Date.now()
+          });
+          showToast(`Saved ${filter.name} copy`);
+          await loadMedia();
+          lbIndex = 0;
+          renderLightboxItem();
+        };
+        img.src = url;
+      }
+
+      function renderRefilterBar() {
+        lbFilterBar.innerHTML = '';
+        for (const f of PHOTO_FILTERS) {
+          const btn = document.createElement('button');
+          btn.className = 're-filter-pill';
+          btn.textContent = f.name;
+          btn.onclick = () => saveFilteredCopy(f);
+          lbFilterBar.appendChild(btn);
+        }
+      }
+
+      btnRefilter.addEventListener('click', () => {
+        reFilterOpen = !reFilterOpen;
+        if (reFilterOpen) renderRefilterBar();
+        lbFilterBar.classList.toggle('open', reFilterOpen);
+      });
+
+      document.getElementById('btn-lb-download').addEventListener('click', () => {
+        const list = getFilteredItems();
+        const item = list[lbIndex];
+        if (!item) return;
+        const ext = item.kind === 'video' ? (item.mimeType?.includes('mp4') ? 'mp4' : 'webm') : 'png';
+        const url = URL.createObjectURL(item.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cgos_${item.kind}_${item.createdAt}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      document.getElementById('btn-lb-delete').addEventListener('click', async () => {
+        const list = getFilteredItems();
+        const item = list[lbIndex];
+        if (!item) return;
+        await window.CameraRollDB.deleteMedia(item.id);
+        showToast('Deleted from Camera Roll');
+        await loadMedia();
+        const updated = getFilteredItems();
+        if (updated.length === 0) {
+          closeLightbox();
+        } else {
+          lbIndex = Math.min(lbIndex, updated.length - 1);
+          renderLightboxItem();
+        }
+      });
+
+      document.getElementById('btn-lb-close').addEventListener('click', closeLightbox);
+      document.getElementById('btn-lb-prev').addEventListener('click', () => {
+        if (lbIndex > 0) {
+          lbIndex--;
+          renderLightboxItem();
+        }
+      });
+      document.getElementById('btn-lb-next').addEventListener('click', () => {
+        const list = getFilteredItems();
+        if (lbIndex < list.length - 1) {
+          lbIndex++;
+          renderLightboxItem();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft' && lbIndex > 0) {
+          lbIndex--;
+          renderLightboxItem();
+        } else if (e.key === 'ArrowRight' && lbIndex < getFilteredItems().length - 1) {
+          lbIndex++;
+          renderLightboxItem();
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderGallery();
+        });
+      });
+
+      function openCameraApp() {
+        if (window.parent && window.parent !== window && typeof window.parent.toggleApp === 'function') {
+          window.parent.toggleApp('camera');
+        } else {
+          window.location.href = '../Camera/index.html';
+        }
+      }
+
+      document.getElementById('btn-launch-camera').addEventListener('click', openCameraApp);
+
+      window.CameraRollDB.subscribe(() => loadMedia());
+      loadMedia();
+    })();
+  </script>
+</body>
+</html>

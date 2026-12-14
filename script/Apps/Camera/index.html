@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cgOS Camera</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="../shared/cameraRollDb.js"></script>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #111215;
+      --surface-2: #191b20;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f4f4f6;
+      --muted: #989aa4;
+      --accent: #f2b705;
+      --danger: #e11d48;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    .studio {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top bar */
+    .top-bar {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 13, 16, 0.92);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tool-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .tool-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tool-btn:hover {
+      background: var(--surface-2);
+      color: #fff;
+    }
+    .tool-btn.active {
+      background: #fff;
+      color: #050505;
+      border-color: #fff;
+    }
+
+    .device-select {
+      height: 34px;
+      max-width: 180px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Main Viewfinder */
+    .viewport-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #source-video {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #preview-canvas {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 3x3 Rule of Thirds Grid */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .grid-overlay.visible {
+      display: block;
+    }
+    .grid-line-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .grid-line-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Recording Timer & Countdown */
+    .rec-badge {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: rgba(10, 10, 12, 0.82);
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      z-index: 15;
+    }
+    .rec-badge.visible {
+      display: inline-flex;
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .rec-badge.paused .rec-dot {
+      background: var(--accent);
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      font-family: var(--font-mono);
+      font-size: 96px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .countdown-overlay.visible {
+      display: flex;
+    }
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: opacity 0.16s ease-out;
+    }
+    .flash-overlay.flash {
+      opacity: 0.92;
+      transition: none;
+    }
+
+    /* Camera Fallback / Permission UI */
+    .cam-fallback {
+      position: absolute;
+      inset: 0;
+      background: #090a0d;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      gap: 14px;
+      z-index: 30;
+    }
+    .cam-fallback.visible {
+      display: flex;
+    }
+    .cam-fallback i {
+      font-size: 38px;
+      color: var(--muted);
+    }
+    .cam-fallback h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .cam-fallback p {
+      max-width: 420px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .fallback-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .btn-solid {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: #fff;
+      color: #050505;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-outline {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Filter Strip */
+    .filter-strip {
+      background: #0c0d10;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .filter-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .filter-btn:hover {
+      background: var(--surface);
+      color: #fff;
+    }
+    .filter-btn.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .filter-swatch {
+      width: 44px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(135deg, #3b82f6 0%, #f59e0b 55%, #111827 100%);
+    }
+
+    /* Bottom Shutter Dock */
+    .controls-dock {
+      height: 106px;
+      padding: 0 24px;
+      background: #08090b;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .roll-launcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 14px 6px 6px;
+      color: #fff;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      max-width: 240px;
+    }
+    .roll-launcher:hover {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .roll-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      background: #1d1f26;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+    .roll-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .roll-meta {
+      text-align: left;
+      min-width: 0;
+    }
+    .roll-meta strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .roll-meta span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .shutter-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-tab {
+      padding: 4px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-tab.active {
+      background: #fff;
+      color: #050505;
+    }
+    .mode-tab:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .shutter-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: transparent;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .shutter-btn:active {
+      transform: scale(0.92);
+    }
+    .shutter-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      transition: all 0.16s ease;
+    }
+    .shutter-btn.video-mode .shutter-core {
+      background: var(--danger);
+    }
+    .shutter-btn.recording .shutter-core {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--danger);
+    }
+
+    .sub-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .sub-ctrl-btn.visible {
+      display: flex;
+    }
+
+    .right-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 20px;
+      background: #191b20;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 680px) {
+      .controls-dock {
+        padding: 0 12px;
+      }
+      .roll-meta {
+        display: none;
+      }
+      .roll-launcher {
+        padding: 4px;
+      }
+      .device-select {
+        max-width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <header class="top-bar">
+      <div class="brand-title">Camera</div>
+      <div class="tool-row">
+        <select id="camera-select" class="device-select" aria-label="Select camera"></select>
+        <button class="tool-btn active" id="btn-mirror" title="Mirror Viewfinder">
+          <i class="fas fa-left-right"></i> Mirror
+        </button>
+        <button class="tool-btn" id="btn-grid" title="Rule of Thirds Grid">
+          <i class="fas fa-border-all"></i> Grid
+        </button>
+        <button class="tool-btn" id="btn-timer" title="Self Timer">
+          <i class="fas fa-stopwatch"></i> <span id="timer-label">Off</span>
+        </button>
+        <button class="tool-btn active" id="btn-mic" title="Microphone for Video">
+          <i class="fas fa-microphone"></i> Mic
+        </button>
+        <button class="tool-btn" id="btn-flash" title="Screen Flash">
+          <i class="fas fa-bolt"></i> Flash
+        </button>
+      </div>
+    </header>
+
+    <main class="viewport-wrap">
+      <video id="source-video" autoplay playsinline muted></video>
+      <canvas id="preview-canvas"></canvas>
+
+      <div class="grid-overlay" id="grid-overlay" aria-hidden="true">
+        <div class="grid-line-v" style="left:33.33%"></div>
+        <div class="grid-line-v" style="left:66.66%"></div>
+        <div class="grid-line-h" style="top:33.33%"></div>
+        <div class="grid-line-h" style="top:66.66%"></div>
+      </div>
+
+      <div class="rec-badge" id="rec-badge">
+        <span class="rec-dot"></span>
+        <span id="rec-time">00:00</span>
+      </div>
+
+      <div class="countdown-overlay" id="countdown-overlay"></div>
+      <div class="flash-overlay" id="flash-overlay"></div>
+
+      <div class="cam-fallback" id="cam-fallback">
+        <i class="fas fa-video-slash"></i>
+        <h2 id="fallback-title">Camera Access Needed</h2>
+        <p id="fallback-desc">Allow camera permissions in your browser to shoot photos and videos with live filters, or import media directly into your Camera Roll.</p>
+        <div class="fallback-actions">
+          <button class="btn-solid" id="btn-retry-cam">Retry Camera</button>
+          <button class="btn-outline" id="btn-import-media">Import Photo / Video</button>
+        </div>
+        <input type="file" id="import-input" accept="image/*,video/*" hidden />
+      </div>
+    </main>
+
+    <section class="filter-strip" id="filter-strip" aria-label="Camera Filters"></section>
+
+    <footer class="controls-dock">
+      <button class="roll-launcher" id="btn-open-roll" title="Open Camera Roll">
+        <div class="roll-thumb" id="roll-thumb">
+          <i class="fas fa-images"></i>
+        </div>
+        <div class="roll-meta">
+          <strong>Camera Roll</strong>
+          <span id="roll-count">0 items</span>
+        </div>
+      </button>
+
+      <div class="shutter-cluster">
+        <div class="mode-switch" role="tablist" aria-label="Capture Mode">
+          <button class="mode-tab active" id="mode-photo" role="tab" aria-selected="true">Photo</button>
+          <button class="mode-tab" id="mode-video" role="tab" aria-selected="false">Video</button>
+        </div>
+        <div class="shutter-row">
+          <button class="sub-ctrl-btn" id="btn-pause-rec" title="Pause / Resume Recording" aria-label="Pause Recording">
+            <i class="fas fa-pause"></i>
+          </button>
+          <button class="shutter-btn" id="btn-shutter" aria-label="Take Photo">
+            <span class="shutter-core"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="right-actions">
+        <button class="tool-btn" id="btn-import-dock" title="Import Photo or Video to Roll">
+          <i class="fas fa-file-arrow-up"></i> Import
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const FILTERS = [
+        { id: 'normal', name: 'Normal', css: 'none', swatch: 'none' },
+        { id: 'vivid', name: 'Vivid', css: 'contrast(1.16) saturate(1.42) brightness(1.04)', swatch: 'contrast(1.16) saturate(1.42)' },
+        { id: 'noir', name: 'Noir', css: 'grayscale(1) contrast(1.42) brightness(0.95)', swatch: 'grayscale(1) contrast(1.42)' },
+        { id: 'warm', name: 'Warm Film', css: 'sepia(0.28) saturate(1.25) contrast(1.08) brightness(1.03)', swatch: 'sepia(0.28) saturate(1.25)' },
+        { id: 'cool', name: 'Cool Slate', css: 'saturate(0.85) contrast(1.12) hue-rotate(12deg) brightness(0.98)', swatch: 'saturate(0.85) hue-rotate(12deg)' },
+        { id: 'sepia', name: 'Sepia', css: 'sepia(0.85) contrast(1.12)', swatch: 'sepia(0.85) contrast(1.12)' },
+        { id: 'dreamy', name: 'Dreamy', css: 'brightness(1.09) contrast(0.9) saturate(1.22) blur(0.6px)', swatch: 'brightness(1.09) saturate(1.22)' },
+        { id: 'invert', name: 'Negative', css: 'invert(1) contrast(1.05)', swatch: 'invert(1)' },
+        { id: 'crt', name: 'Retro CRT', css: 'contrast(1.24) saturate(1.2)', swatch: 'contrast(1.24) saturate(1.2)', overlay: 'crt' },
+        { id: 'vignette', name: 'Cinema', css: 'contrast(1.14) saturate(1.08)', swatch: 'contrast(1.14)', overlay: 'vignette' }
+      ];
+
+      const TIMERS = [0, 3, 10];
+      let timerIdx = 0;
+      let activeFilter = FILTERS[0];
+      let mode = 'photo'; // 'photo' | 'video'
+      let mirrored = true;
+      let showGrid = false;
+      let micEnabled = true;
+      let flashEnabled = false;
+      let stream = null;
+      let animId = null;
+      let isRecording = false;
+      let isPaused = false;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recStartTs = 0;
+      let recPausedMs = 0;
+      let recPauseBegan = 0;
+      let recTimerInterval = null;
+      let isCountingDown = false;
+
+      const videoEl = document.getElementById('source-video');
+      const canvasEl = document.getElementById('preview-canvas');
+      const ctx = canvasEl.getContext('2d', { alpha: false });
+      const camSelect = document.getElementById('camera-select');
+      const fallbackEl = document.getElementById('cam-fallback');
+      const fallbackTitle = document.getElementById('fallback-title');
+      const fallbackDesc = document.getElementById('fallback-desc');
+      const filterStrip = document.getElementById('filter-strip');
+      const shutterBtn = document.getElementById('btn-shutter');
+      const pauseRecBtn = document.getElementById('btn-pause-rec');
+      const recBadge = document.getElementById('rec-badge');
+      const recTimeEl = document.getElementById('rec-time');
+      const countdownEl = document.getElementById('countdown-overlay');
+      const flashEl = document.getElementById('flash-overlay');
+      const rollThumbEl = document.getElementById('roll-thumb');
+      const rollCountEl = document.getElementById('roll-count');
+      const importInput = document.getElementById('import-input');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function renderFilterStrip() {
+        filterStrip.innerHTML = '';
+        for (const f of FILTERS) {
+          const btn = document.createElement('button');
+          btn.className = 'filter-btn' + (f.id === activeFilter.id ? ' active' : '');
+          btn.onclick = () => {
+            activeFilter = f;
+            renderFilterStrip();
+          };
+          const swatch = document.createElement('div');
+          swatch.className = 'filter-swatch';
+          swatch.style.filter = f.swatch;
+          const lbl = document.createElement('span');
+          lbl.textContent = f.name;
+          btn.append(swatch, lbl);
+          filterStrip.appendChild(btn);
+        }
+      }
+
+      async function populateDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const cams = devices.filter((d) => d.kind === 'videoinput');
+          const prev = camSelect.value;
+          camSelect.innerHTML = '';
+          cams.forEach((cam, idx) => {
+            const opt = document.createElement('option');
+            opt.value = cam.deviceId;
+            opt.textContent = cam.label || `Camera ${idx + 1}`;
+            camSelect.appendChild(opt);
+          });
+          if (prev && cams.some((c) => c.deviceId === prev)) {
+            camSelect.value = prev;
+          }
+        } catch {}
+      }
+
+      async function startCamera(deviceId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showFallback('Camera Not Supported', 'This browser context does not support camera capture. You can still import photos or videos into your Camera Roll.');
+          return;
+        }
+        stopStream();
+        try {
+          const constraints = {
+            video: deviceId
+              ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+              : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+            audio: micEnabled
+          };
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (audioErr) {
+            if (micEnabled) {
+              // Retry without microphone if mic is unavailable/blocked
+              stream = await navigator.mediaDevices.getUserMedia({ video: constraints.video, audio: false });
+            } else {
+              throw audioErr;
+            }
+          }
+
+          videoEl.srcObject = stream;
+          await videoEl.play();
+          fallbackEl.classList.remove('visible');
+          await populateDevices();
+          startRenderLoop();
+        } catch (err) {
+          let msg = 'Allow camera access to use the live viewfinder, or import media files directly.';
+          if (err && err.name === 'NotFoundError') {
+            msg = 'No physical camera device was found on this system. You can still import photos or videos into your Camera Roll.';
+          } else if (err && err.name === 'NotAllowedError') {
+            msg = 'Camera permission was blocked. Enable camera access in site permissions and click Retry Camera.';
+          }
+          showFallback('Camera Unavailable', msg);
+        }
+      }
+
+      function showFallback(title, desc) {
+        fallbackTitle.textContent = title;
+        fallbackDesc.textContent = desc;
+        fallbackEl.classList.add('visible');
+      }
+
+      function stopStream() {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        if (stream) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = null;
+        }
+      }
+
+      function startRenderLoop() {
+        if (animId) cancelAnimationFrame(animId);
+        function drawFrame() {
+          if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+            const w = videoEl.videoWidth;
+            const h = videoEl.videoHeight;
+            if (canvasEl.width !== w || canvasEl.height !== h) {
+              canvasEl.width = w;
+              canvasEl.height = h;
+            }
+            ctx.save();
+            ctx.filter = activeFilter.css || 'none';
+            if (mirrored) {
+              ctx.translate(w, 0);
+              ctx.scale(-1, 1);
+            }
+            ctx.drawImage(videoEl, 0, 0, w, h);
+            ctx.restore();
+
+            // Post-process overlays
+            if (activeFilter.overlay === 'crt') {
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+              for (let y = 0; y < h; y += 4) {
+                ctx.fillRect(0, y, w, 1.5);
+              }
+              ctx.restore();
+            } else if (activeFilter.overlay === 'vignette') {
+              ctx.save();
+              const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.68);
+              grad.addColorStop(0, 'rgba(0,0,0,0)');
+              grad.addColorStop(1, 'rgba(0,0,0,0.68)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, w, h);
+              ctx.restore();
+            }
+          }
+          animId = requestAnimationFrame(drawFrame);
+        }
+        animId = requestAnimationFrame(drawFrame);
+      }
+
+      function makeThumbnailFromCanvas(sourceCanvas) {
+        const tw = 320;
+        const th = Math.round((sourceCanvas.height / Math.max(1, sourceCanvas.width)) * tw);
+        const tc = document.createElement('canvas');
+        tc.width = tw;
+        tc.height = th;
+        tc.getContext('2d').drawImage(sourceCanvas, 0, 0, tw, th);
+        return tc.toDataURL('image/jpeg', 0.8);
+      }
+
+      async function triggerFlash() {
+        flashEl.classList.add('flash');
+        await new Promise((r) => setTimeout(r, 90));
+        flashEl.classList.remove('flash');
+      }
+
+      async function runCountdownIfNeeded() {
+        const secs = TIMERS[timerIdx];
+        if (!secs) return;
+        isCountingDown = true;
+        countdownEl.classList.add('visible');
+        for (let i = secs; i >= 1; i--) {
+          countdownEl.textContent = String(i);
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+        countdownEl.classList.remove('visible');
+        isCountingDown = false;
+      }
+
+      async function capturePhoto() {
+        if (!stream || canvasEl.width === 0) {
+          showToast('Start camera before taking a photo.');
+          return;
+        }
+        await runCountdownIfNeeded();
+        if (flashEnabled) await triggerFlash();
+        else {
+          // Subtle shutter blink
+          flashEl.style.opacity = '0.35';
+          setTimeout(() => { flashEl.style.opacity = ''; }, 90);
+        }
+
+        const thumbDataUrl = makeThumbnailFromCanvas(canvasEl);
+        const blob = await new Promise((resolve) => canvasEl.toBlob(resolve, 'image/png'));
+        if (!blob) return;
+
+        await window.CameraRollDB.saveMedia({
+          id: crypto.randomUUID(),
+          kind: 'photo',
+          blob,
+          mimeType: 'image/png',
+          thumbDataUrl,
+          filterId: activeFilter.id,
+          filterName: activeFilter.name,
+          width: canvasEl.width,
+          height: canvasEl.height,
+          durationSec: 0,
+          sizeBytes: blob.size,
+          createdAt: Date.now()
+        });
+        showToast(`Saved photo (${activeFilter.name})`);
+        refreshRollPreview();
+      }
+
+      function pickSupportedMimeType() {
+        const candidates = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        for (const m of candidates) {
+          if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) return m;
+        }
+        return '';
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      async function toggleVideoRecording() {
+        if (isRecording) {
+          stopRecording();
+          return;
+        }
+        if (!stream || canvasEl.width === 0) {
+          showToast('Start camera before recording video.');
+          return;
+        }
+        await runCountdownIfNeeded();
+
+        const canvasStream = canvasEl.captureStream(30);
+        if (micEnabled && stream) {
+          stream.getAudioTracks().forEach((track) => canvasStream.addTrack(track));
+        }
+
+        const mimeType = pickSupportedMimeType();
+        recordedChunks = [];
+        try {
+          mediaRecorder = mimeType
+            ? new MediaRecorder(canvasStream, { mimeType })
+            : new MediaRecorder(canvasStream);
+        } catch {
+          mediaRecorder = new MediaRecorder(canvasEl.captureStream(30));
+        }
+
+        const startFilterName = activeFilter.name;
+        const startFilterId = activeFilter.id;
+        const recWidth = canvasEl.width;
+        const recHeight = canvasEl.height;
+        const posterThumb = makeThumbnailFromCanvas(canvasEl);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          clearInterval(recTimerInterval);
+          const totalMs = Math.max(500, Date.now() - recStartTs - recPausedMs);
+          isRecording = false;
+          isPaused = false;
+          shutterBtn.classList.remove('recording');
+          pauseRecBtn.classList.remove('visible');
+          recBadge.classList.remove('visible', 'paused');
+          document.getElementById('mode-photo').disabled = false;
+          document.getElementById('mode-video').disabled = false;
+
+          const outType = mediaRecorder.mimeType || 'video/webm';
+          const blob = new Blob(recordedChunks, { type: outType });
+          if (blob.size > 0) {
+            await window.CameraRollDB.saveMedia({
+              id: crypto.randomUUID(),
+              kind: 'video',
+              blob,
+              mimeType: outType,
+              thumbDataUrl: posterThumb,
+              filterId: startFilterId,
+              filterName: startFilterName,
+              width: recWidth,
+              height: recHeight,
+              durationSec: Math.round(totalMs / 1000),
+              sizeBytes: blob.size,
+              createdAt: Date.now()
+            });
+            showToast(`Saved video (${formatDuration(totalMs)})`);
+            refreshRollPreview();
+          }
+        };
+
+        isRecording = true;
+        isPaused = false;
+        recStartTs = Date.now();
+        recPausedMs = 0;
+        shutterBtn.classList.add('recording');
+        pauseRecBtn.classList.add('visible');
+        pauseRecBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        recBadge.classList.add('visible');
+        recBadge.classList.remove('paused');
+        recTimeEl.textContent = '00:00';
+        document.getElementById('mode-photo').disabled = true;
+        document.getElementById('mode-video').disabled = true;
+
+        recTimerInterval = setInterval(() => {
+          if (!isPaused) {
+            recTimeEl.textContent = formatDuration(Date.now() - recStartTs - recPausedMs);
+          }
+        }, 250);
+
+        mediaRecorder.start(250);
+      }
+
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      pauseRecBtn.addEventListener('click', () => {
+        if (!mediaRecorder || !isRecording) return;
+        if (!isPaused && mediaRecorder.state === 'recording') {
+          mediaRecorder.pause();
+          isPaused = true;
+          recPauseBegan = Date.now();
+          recBadge.classList.add('paused');
+          pauseRecBtn.innerHTML = '<i class="fas fa-play"></i>';
+        } else if (isPaused && mediaRecorder.state === 'paused') {
+          mediaRecorder.resume();
+          isPaused = false;
+          recPausedMs += Date.now() - recPauseBegan;
+          recBadge.classList.remove('paused');
+          pauseRecBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        }
+      });
+
+      shutterBtn.addEventListener('click', () => {
+        if (isCountingDown) return;
+        if (mode === 'photo') capturePhoto();
+        else toggleVideoRecording();
+      });
+
+      document.getElementById('mode-photo').addEventListener('click', () => {
+        if (isRecording) return;
+        mode = 'photo';
+        document.getElementById('mode-photo').classList.add('active');
+        document.getElementById('mode-video').classList.remove('active');
+        shutterBtn.classList.remove('video-mode');
+        shutterBtn.setAttribute('aria-label', 'Take Photo');
+      });
+
+      document.getElementById('mode-video').addEventListener('click', () => {
+        if (isRecording) return;
+        mode = 'video';
+        document.getElementById('mode-video').classList.add('active');
+        document.getElementById('mode-photo').classList.remove('active');
+        shutterBtn.classList.add('video-mode');
+        shutterBtn.setAttribute('aria-label', 'Record Video');
+      });
+
+      document.getElementById('btn-mirror').addEventListener('click', (e) => {
+        mirrored = !mirrored;
+        e.currentTarget.classList.toggle('active', mirrored);
+      });
+
+      document.getElementById('btn-grid').addEventListener('click', (e) => {
+        showGrid = !showGrid;
+        e.currentTarget.classList.toggle('active', showGrid);
+        document.getElementById('grid-overlay').classList.toggle('visible', showGrid);
+      });
+
+      document.getElementById('btn-timer').addEventListener('click', (e) => {
+        timerIdx = (timerIdx + 1) % TIMERS.length;
+        const val = TIMERS[timerIdx];
+        document.getElementById('timer-label').textContent = val ? `${val}s` : 'Off';
+        e.currentTarget.classList.toggle('active', val > 0);
+      });
+
+      document.getElementById('btn-mic').addEventListener('click', (e) => {
+        micEnabled = !micEnabled;
+        e.currentTarget.classList.toggle('active', micEnabled);
+        if (stream) startCamera(camSelect.value);
+      });
+
+      document.getElementById('btn-flash').addEventListener('click', (e) => {
+        flashEnabled = !flashEnabled;
+        e.currentTarget.classList.toggle('active', flashEnabled);
+      });
+
+      camSelect.addEventListener('change', () => startCamera(camSelect.value));
+      document.getElementById('btn-retry-cam').addEventListener('click', () => startCamera(camSelect.value));
+
+      document.getElementById('btn-import-media').addEventListener('click', () => importInput.click());
+      document.getElementById('btn-import-dock').addEventListener('click', () => importInput.click());
+
+      importInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        importInput.value = '';
+        const isVideo = file.type.startsWith('video/');
+        const isImage = file.type.startsWith('image/');
+        if (!isVideo && !isImage) {
+          showToast('Unsupported file type.');
+          return;
+        }
+
+        if (isImage) {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = async () => {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            const cctx = c.getContext('2d');
+            cctx.filter = activeFilter.css || 'none';
+            cctx.drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            const thumbDataUrl = makeThumbnailFromCanvas(c);
+            const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+            await window.CameraRollDB.saveMedia({
+              id: crypto.randomUUID(),
+              kind: 'photo',
+              blob,
+              mimeType: 'image/png',
+              thumbDataUrl,
+              filterId: activeFilter.id,
+              filterName: activeFilter.name,
+              width: c.width,
+              height: c.height,
+              durationSec: 0,
+              sizeBytes: blob.size,
+              createdAt: Date.now()
+            });
+            showToast(`Imported photo (${activeFilter.name})`);
+            refreshRollPreview();
+          };
+          img.src = url;
+        } else {
+          await window.CameraRollDB.saveMedia({
+            id: crypto.randomUUID(),
+            kind: 'video',
+            blob: file,
+            mimeType: file.type || 'video/mp4',
+            thumbDataUrl: '',
+            filterId: 'normal',
+            filterName: 'Imported',
+            width: 0,
+            height: 0,
+            durationSec: 0,
+            sizeBytes: file.size,
+            createdAt: Date.now()
+          });
+          showToast('Imported video to Camera Roll');
+          refreshRollPreview();
+        }
+      });
+
+      document.getElementById('btn-open-roll').addEventListener('click', () => {
+        if (window.parent && window.parent !== window && typeof window.parent.toggleApp === 'function') {
+          window.parent.toggleApp('cameraroll');
+        } else {
+          window.location.href = '../CameraRoll/index.html';
+        }
+      });
+
+      async function refreshRollPreview() {
+        try {
+          const items = await window.CameraRollDB.getAllMedia();
+          rollCountEl.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+          rollThumbEl.innerHTML = '';
+          if (items.length > 0 && items[0].thumbDataUrl) {
+            const img = document.createElement('img');
+            img.src = items[0].thumbDataUrl;
+            img.alt = 'Latest capture';
+            rollThumbEl.appendChild(img);
+          } else {
+            rollThumbEl.innerHTML = '<i class="fas fa-images"></i>';
+          }
+        } catch {}
+      }
+
+      window.CameraRollDB.subscribe(() => refreshRollPreview());
+      window.addEventListener('beforeunload', stopStream);
+
+      renderFilterStrip();
+      refreshRollPreview();
+      startCamera();
+    })();
+  </script>
+</body>
+</html>

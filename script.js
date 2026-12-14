@@ -7,6 +7,24 @@ var APPS = {
         path: 'script/Apps/SearchEDU/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23111' stroke='%23444' stroke-width='2'/><circle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='4'/><line x1='37' y1='37' x2='48' y2='48' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>",
         pinned: true
+    },
+    'chatroom': {
+        title: 'Global Chat',
+        path: 'script/Apps/Chatroom/index.html',
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235865F2'/><path d='M44.5 21.3a22.5 22.5 0 0 0-5.6-1.7c-.2.4-.5 1-.7 1.4a20.8 20.8 0 0 0-6.4 0c-.2-.5-.5-1-.7-1.4a22.4 22.4 0 0 0-5.6 1.7C21.9 26.6 21 31.8 21.4 36.9a22.7 22.7 0 0 0 6.8 3.5c.5-.8 1-1.6 1.4-2.4-.8-.3-1.5-.6-2.2-1 .2-.1.4-.3.5-.4 4.3 2 9 2 13.2 0 .2.1.4.3.5.4-.7.4-1.4.8-2.2 1 .4.8.9 1.7 1.4 2.4a22.6 22.6 0 0 0 6.8-3.5c.5-5.9-.9-11-3.1-15.6zM28.2 33.8c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7c1.4 0 2.5 1.2 2.4 2.7 0 1.5-1.1 2.7-2.4 2.7zm7.6 0c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7c1.4 0 2.5 1.2 2.4 2.7 0 1.5-1.1 2.7-2.4 2.7z' fill='%23fff'/></svg>",
+        pinned: true
+    },
+    'camera': {
+        title: 'Camera',
+        path: 'script/Apps/Camera/index.html',
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2316181d' stroke='%23333' stroke-width='2'/><rect x='14' y='21' width='36' height='25' rx='6' fill='none' stroke='%23fff' stroke-width='3'/><path d='M24 21l2.5-5h11L40 21' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/><circle cx='32' cy='33.5' r='7.5' fill='none' stroke='%23f2b705' stroke-width='3'/><circle cx='43' cy='27' r='2' fill='%23fff'/></svg>",
+        pinned: true
+    },
+    'cameraroll': {
+        title: 'Camera Roll',
+        path: 'script/Apps/CameraRoll/index.html',
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2314151a' stroke='%23333' stroke-width='2'/><rect x='14' y='17' width='36' height='30' rx='5' fill='%23222630' stroke='%23fff' stroke-width='2.5'/><circle cx='24' cy='26' r='3.5' fill='%23f2b705'/><path d='M16 42l10-10 7 7 6-5 9 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+        pinned: true
     }
 };
 
