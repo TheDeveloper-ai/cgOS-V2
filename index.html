@@ -6,7 +6,7 @@
   <meta name="description" content="cgOS web desktop featuring Search EDU.">
   <meta property="og:title" content="cgOS V2">
   <meta property="og:description" content="cgOS web desktop featuring Search EDU.">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
   
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -44,24 +44,37 @@
   <video id="boot-video" playsinline aria-hidden="true"><source src="Videos/Boot.mp4" type="video/mp4"></video>
 </section>
 
-<main id="lock-screen" onclick="unlockSystem()" role="presentation">
-  <canvas id="lock-fx" aria-hidden="true"></canvas>
-  <video id="lock-video" autoplay loop muted playsinline aria-hidden="true"></video>
-  <img id="lock-img" class="media__fallback" alt="Lockscreen Background">
-  
- <article id="lock-ui">
-    <div class="lock-content">
-      <div class="hud-time lock-hud-time" id="lock-time">00:00:00</div>
-      <div class="hud-meta lock-hud-meta">
-        <span class="hud-date" id="lock-date">-- --- ----</span>
-        <span class="hud-divider" aria-hidden="true">•</span>
-        <span class="hud-battery" id="lock-battery">
+<main id="lock-screen" role="presentation" aria-label="Lock screen">
+  <div class="lock-wallpaper">
+    <canvas id="lock-fx" aria-hidden="true"></canvas>
+    <video id="lock-video" autoplay loop muted playsinline aria-hidden="true"></video>
+    <img id="lock-img" class="media__fallback" alt="Lockscreen Background">
+    <div class="lock-glow" aria-hidden="true"></div>
+    <div class="lock-scrim" aria-hidden="true"></div>
+  </div>
+
+  <article id="lock-ui" class="lock-ui">
+    <div class="lock-top">
+      <div class="lock-day" id="lock-date-full">--</div>
+      <h1 class="lock-time" id="lock-time">0:00</h1>
+      <div class="lock-meta">
+        <span class="lock-pill" id="lock-date">-- --- ----</span>
+        <span class="lock-pill" id="lock-battery">
           <i class="fas fa-battery-full" id="lock-battery-icon" aria-hidden="true"></i>
           <span id="lock-battery-pct">--%</span>
         </span>
       </div>
     </div>
   </article>
+
+  <div class="lock-bottom">
+    <p class="lock-hint" id="lock-hint">Swipe up, click, or press Enter to unlock</p>
+    <button id="unlock-btn" class="unlock-btn" type="button" aria-label="Unlock cgOS">
+      <span class="unlock-chevron" aria-hidden="true"></span>
+      <span>Unlock</span>
+    </button>
+    <div class="lock-home-bar" aria-hidden="true"></div>
+  </div>
 </main>
 
 <!-- Base OS Backgrounds -->
@@ -86,6 +99,13 @@
 <aside id="right-sidebar" aria-label="Quick Access Widget">
   <section class="sidebar__section">
     <h3 class="sidebar__title">Quick Launch</h3>
+    <div class="sidebar__card" id="quick-achroma" onclick="toggleApp('achroma')" role="button" tabindex="0">
+      <img class="sidebar__icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0b0d' stroke='%23333' stroke-width='2'/><path d='M32 14 46 50h-7.5l-2.7-7.5h-7.6L25.5 50H18Zm0 12.5-2.4 9h4.8Z' fill='%23fff'/></svg>" alt="Achroma Icon">
+      <div class="sidebar__info">
+        <strong>Achroma</strong>
+        <small>Private Web Browser</small>
+      </div>
+    </div>
     <div class="sidebar__card" id="quick-search-edu" onclick="toggleApp('searchedu')" role="button" tabindex="0">
       <img id="last-game-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23111' stroke='%23444' stroke-width='2'/><circle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='4'/><line x1='37' y1='37' x2='48' y2='48' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>" alt="Search EDU Icon">
       <div class="sidebar__info">
@@ -269,11 +289,13 @@
   <article class="modal__content">
     <h2 class="modal__header">cgOS UPDATE LOG</h2>
     <ul class="modal__list">
+      <li>New cinematic lock screen: large clock, day/date line, battery pill, and swipe, click or Enter to unlock.</li>
+      <li>Achroma replaces the old browser app — real tabs, URL bar, shortcuts, layout picker and settings.</li>
+      <li>Achroma browsing runs on the existing Scramjet engine with the libcurl transport and Wisp proxy.</li>
+      <li>Windows can now be dragged, resized and maximised; Settings is reachable again.</li>
       <li>Added Discord-styled Global Chat with real-time channels, usernames, and online members.</li>
       <li>Added Camera &amp; Camera Roll apps with live filters for photos and video recording.</li>
-      <li>Rebranded system shell to cgOS V2 with Search EDU.</li>
-      <li>Black animated lock screen with live HUD clock, date, and battery status.</li>
-      <li>Wallpaper engine supports PNG, MOV, and MP4.</li>
+      <li>Wallpaper engine supports PNG, MOV, and MP4 for both desktop and lock screen.</li>
     </ul>
     <button class="modal__btn" onclick="var um=document.getElementById('update-modal'); if(um.close) um.close(); um.style.display='none';">Dismiss</button>
   </article>
@@ -288,8 +310,8 @@
         <i class="fas fa-times faq-close" role="button" tabindex="0" onclick="toggleFaq()"></i>
       </header>
       <article class="faq-item">
-        <h3>MOVIE NOT WORKING!</h3>
-        <p>If the movies do not work for you, open the Browser app, click on Ultraviolet, and search for anything. This will fix the issue. Go back to Movies and they should play!</p>
+        <h3>BROWSING NOT WORKING!</h3>
+        <p>Achroma proxies every page through Scramjet. If a page will not load, open Achroma &rsaquo; Settings and check the Scramjet status: the service worker and controller must be ready, and the Wisp server (wss://anura.pro/) must be reachable. A blocked Wisp server means no proxied browsing.</p>
       </article>
       <article class="faq-item">
         <h3>TOO MANY GAMES</h3>
