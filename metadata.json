@@ -1,6 +1,6 @@
 {
   "name": "cgOS V2",
-  "description": "cgOS web desktop featuring Search EDU and Homework Learner AI tutor with live tab screen sharing.",
+  "description": "cgOS web desktop with Achroma, Assistant (secure AI chat), cgChess, the App Store, Global Chat, Camera and Camera Roll.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

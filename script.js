@@ -2,31 +2,259 @@ var _SYSTEM_PATHS = ["C:/Windows/System32/kernel32.dll", "/var/www/html/cgos/", 
 var _devBuildVer = "3.0.1";
 
 var APPS = {
-    'searchedu': {
-        title: 'Search EDU',
-        path: 'script/Apps/SearchEDU/index.html',
-        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23111' stroke='%23444' stroke-width='2'/><circle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='4'/><line x1='37' y1='37' x2='48' y2='48' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>",
+    'achroma': {
+        title: 'Achroma',
+        desc: 'Private Web Browser',
+        path: 'script/Apps/Achroma/index.html',
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0b0d' stroke='%23333' stroke-width='2'/><path d='M32 14 46 50h-7.5l-2.7-7.5h-7.6L25.5 50H18Zm0 12.5-2.4 9h4.8Z' fill='%23fff'/></svg>",
         pinned: true
     },
     'chatroom': {
         title: 'Global Chat',
+        desc: 'Live Community Rooms',
         path: 'script/Apps/Chatroom/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235865F2'/><path d='M44.5 21.3a22.5 22.5 0 0 0-5.6-1.7c-.2.4-.5 1-.7 1.4a20.8 20.8 0 0 0-6.4 0c-.2-.5-.5-1-.7-1.4a22.4 22.4 0 0 0-5.6 1.7C21.9 26.6 21 31.8 21.4 36.9a22.7 22.7 0 0 0 6.8 3.5c.5-.8 1-1.6 1.4-2.4-.8-.3-1.5-.6-2.2-1 .2-.1.4-.3.5-.4 4.3 2 9 2 13.2 0 .2.1.4.3.5.4-.7.4-1.4.8-2.2 1 .4.8.9 1.7 1.4 2.4a22.6 22.6 0 0 0 6.8-3.5c.5-5.9-.9-11-3.1-15.6zM28.2 33.8c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7c1.4 0 2.5 1.2 2.4 2.7 0 1.5-1.1 2.7-2.4 2.7zm7.6 0c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7c1.4 0 2.5 1.2 2.4 2.7 0 1.5-1.1 2.7-2.4 2.7z' fill='%23fff'/></svg>",
         pinned: true
     },
     'camera': {
         title: 'Camera',
+        desc: 'Photos, Videos & Filters',
         path: 'script/Apps/Camera/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2316181d' stroke='%23333' stroke-width='2'/><rect x='14' y='21' width='36' height='25' rx='6' fill='none' stroke='%23fff' stroke-width='3'/><path d='M24 21l2.5-5h11L40 21' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/><circle cx='32' cy='33.5' r='7.5' fill='none' stroke='%23f2b705' stroke-width='3'/><circle cx='43' cy='27' r='2' fill='%23fff'/></svg>",
         pinned: true
     },
     'cameraroll': {
         title: 'Camera Roll',
+        desc: 'Saved Photos & Clips',
         path: 'script/Apps/CameraRoll/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2314151a' stroke='%23333' stroke-width='2'/><rect x='14' y='17' width='36' height='30' rx='5' fill='%23222630' stroke='%23fff' stroke-width='2.5'/><circle cx='24' cy='26' r='3.5' fill='%23f2b705'/><path d='M16 42l10-10 7 7 6-5 9 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>",
         pinned: true
+    },
+    'settings': {
+        title: 'Settings',
+        desc: 'System Preferences',
+        path: '',
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23141417' stroke='%23333' stroke-width='2'/><path d='M32 24a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z' fill='%23fff'/><path d='M45.6 35.6a13.7 13.7 0 0 0 0-7.2l3.1-2.3-3-5.2-3.6 1.5a13.9 13.9 0 0 0-6.2-3.6L35 15h-6l-.9 3.8a13.9 13.9 0 0 0-6.2 3.6L18.3 21l-3 5.2 3.1 2.3a13.7 13.7 0 0 0 0 7.2L15.3 38l3 5.2 3.6-1.5a13.9 13.9 0 0 0 6.2 3.6L29 49h6l.9-3.8a13.9 13.9 0 0 0 6.2-3.6l3.6 1.5 3-5.2-3.1-2.3Z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/></svg>",
+        pinned: false,
+        internal: true
     }
 };
+
+/* ------------------------------------------------------------------
+   App Store bridge + installation system
+   The catalog (script/app-catalog.js) is the single source of truth for
+   store listings. Installing registers an app with the shell registry,
+   Quick Launch, the app drawer and the desktop launcher, and persists in
+   localStorage so installed apps survive a refresh.
+------------------------------------------------------------------- */
+
+function catalogEntry(id) {
+    return (window.CGOS_CATALOG_BY_ID && window.CGOS_CATALOG_BY_ID[id]) || null;
+}
+
+function catalogIcon(id, fallback) {
+    var entry = catalogEntry(id);
+    return entry ? entry.icon : fallback;
+}
+
+APPS['assistant'] = {
+    title: 'Assistant',
+    desc: 'AI companion',
+    path: 'script/Apps/Assistant/index.html',
+    icon: catalogIcon('assistant'),
+    pinned: true
+};
+APPS['chess'] = {
+    title: 'cgChess',
+    desc: 'Cinematic chess',
+    path: 'script/Apps/Chess/index.html',
+    icon: catalogIcon('chess'),
+    pinned: true
+};
+APPS['appstore'] = {
+    title: 'App Store',
+    desc: 'Discover apps',
+    path: 'script/Apps/AppStore/index.html',
+    icon: catalogIcon('appstore'),
+    pinned: true
+};
+APPS['movies'] = {
+    title: 'Movies',
+    desc: 'Cinejoy streaming',
+    webUrl: 'https://cinejoy.pk',
+    path: 'script/Apps/Achroma/index.html',
+    icon: catalogIcon('movies'),
+    pinned: true
+};
+APPS['music'] = {
+    title: 'Music',
+    desc: 'Music streaming',
+    webUrl: 'https://music.youtube.com',
+    path: 'script/Apps/Achroma/index.html',
+    icon: catalogIcon('music'),
+    pinned: true
+};
+
+var INSTALLED_KEY = 'cgos_installed_v1';
+var INSTALLED_VERSIONS_KEY = 'cgos_installed_versions_v1';
+var CORE_APP_IDS = ['achroma', 'settings', 'appstore'];
+
+function defaultInstalledIds() {
+    var ids = [];
+    var catalog = window.CGOS_CATALOG || [];
+    for (var i = 0; i < catalog.length; i++) {
+        var entry = catalog[i];
+        if (entry.kind === 'native' || entry.id === 'movies' || entry.id === 'music') ids.push(entry.id);
+    }
+    return ids;
+}
+
+function loadInstalledIds() {
+    var ids = null;
+    try {
+        ids = JSON.parse(localStorage.getItem(INSTALLED_KEY) || 'null');
+    } catch (err) {
+        ids = null;
+    }
+    if (!Array.isArray(ids)) ids = defaultInstalledIds();
+    ids = ids.filter(function (id) { return Boolean(catalogEntry(id)); });
+    for (var i = 0; i < CORE_APP_IDS.length; i++) {
+        if (ids.indexOf(CORE_APP_IDS[i]) === -1) ids.push(CORE_APP_IDS[i]);
+    }
+    return ids;
+}
+
+var installedIds = loadInstalledIds();
+
+var installedVersions = {};
+try {
+    installedVersions = JSON.parse(localStorage.getItem(INSTALLED_VERSIONS_KEY) || '{}') || {};
+} catch (err) {
+    installedVersions = {};
+}
+
+function persistInstalled() {
+    localStorage.setItem(INSTALLED_KEY, JSON.stringify(installedIds));
+    localStorage.setItem(INSTALLED_VERSIONS_KEY, JSON.stringify(installedVersions));
+}
+
+function isAppInstalled(id) {
+    return installedIds.indexOf(id) !== -1;
+}
+
+function shellAppId(id) {
+    var entry = catalogEntry(id);
+    return entry && entry.kind === 'native' ? entry.nativeId : id;
+}
+
+function registerInstalledApps() {
+    for (var i = 0; i < installedIds.length; i++) {
+        var id = installedIds[i];
+        var entry = catalogEntry(id);
+        if (!entry) continue;
+        if (entry.kind === 'native') {
+            if (APPS[entry.nativeId]) APPS[entry.nativeId].storeId = id;
+            continue;
+        }
+        if (entry.kind === 'web' && !APPS[id]) {
+            APPS[id] = {
+                title: entry.name,
+                desc: entry.tagline,
+                webUrl: entry.url,
+                path: 'script/Apps/Achroma/index.html',
+                icon: entry.icon,
+                pinned: false,
+                storeId: id
+            };
+        }
+    }
+    for (var j = 0; j < installedIds.length; j++) {
+        var entry2 = catalogEntry(installedIds[j]);
+        if (entry2 && !installedVersions[installedIds[j]]) installedVersions[installedIds[j]] = entry2.version;
+    }
+}
+
+function installStoreApp(id) {
+    var entry = catalogEntry(id);
+    if (!entry) return { ok: false, reason: 'That app is not in the catalog.' };
+    if (entry.kind === 'soon') return { ok: false, reason: 'This app is coming soon and cannot be installed yet.' };
+    if (isAppInstalled(id)) return { ok: false, reason: 'Already installed.' };
+
+    installedIds.push(id);
+    installedVersions[id] = entry.version;
+    registerInstalledApps();
+    persistInstalled();
+    renderUI();
+    showNotification(entry.name + ' installed', 'Find it in Quick Launch, the app drawer or the App Store.');
+    return { ok: true, id: id };
+}
+
+function removeDesktopApp(id) {
+    var changed = false;
+    for (var i = desktopLayout.length - 1; i >= 0; i--) {
+        var item = desktopLayout[i];
+        if (item.type === 'app' && item.id === id) {
+            desktopLayout.splice(i, 1);
+            changed = true;
+        } else if (item.type === 'folder' && Array.isArray(item.apps)) {
+            var before = item.apps.length;
+            item.apps = item.apps.filter(function (a) { return a !== id; });
+            if (item.apps.length !== before) changed = true;
+            if (item.apps.length === 0) {
+                desktopLayout.splice(i, 1);
+            }
+        }
+    }
+    if (changed) {
+        localStorage.setItem('cgos_desktop_v1', JSON.stringify(desktopLayout));
+        loadDesktop();
+    }
+}
+
+function uninstallStoreApp(id) {
+    var entry = catalogEntry(id);
+    if (!entry) return { ok: false, reason: 'That app is not in the catalog.' };
+    if (CORE_APP_IDS.indexOf(id) !== -1) {
+        return { ok: false, reason: entry.name + ' is a system app and cannot be removed.' };
+    }
+    if (!isAppInstalled(id)) return { ok: false, reason: 'That app is not installed.' };
+
+    installedIds = installedIds.filter(function (installed) { return installed !== id; });
+    delete installedVersions[id];
+    var appId = shellAppId(id);
+    if (APPS[appId]) APPS[appId].pinned = false;
+    if (entry.kind === 'web') delete APPS[appId];
+    syncPins();
+    var win = document.getElementById('win-' + appId);
+    if (win) win.remove();
+    if (activeWindowId === appId) activeWindowId = null;
+    removeDesktopApp(appId);
+    persistInstalled();
+    renderUI();
+    showNotification(entry.name + ' removed', 'You can reinstall it any time from the App Store.');
+    return { ok: true, id: id };
+}
+
+function launchStoreApp(id) {
+    var entry = catalogEntry(id);
+    if (!entry) return { ok: false, reason: 'That app is not in the catalog.' };
+    if (entry.kind === 'soon') return { ok: false, reason: 'This app is not available yet.' };
+    if (!isAppInstalled(id)) return { ok: false, reason: 'Install the app first.' };
+    toggleApp(shellAppId(id));
+    return { ok: true, id: id };
+}
+
+window.cgosStore = {
+    catalog: window.CGOS_CATALOG || [],
+    list: function () { return installedIds.slice(); },
+    isInstalled: function (id) { return isAppInstalled(id); },
+    install: function (id) { return installStoreApp(id); },
+    uninstall: function (id) { return uninstallStoreApp(id); },
+    launch: function (id) { return launchStoreApp(id); },
+    version: function (id) { return installedVersions[id] || null; }
+};
+
+registerInstalledApps();
 
 var savedPins = localStorage.getItem('cgos_pins_v1');
 if(savedPins) {
@@ -165,6 +393,7 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById('boot-layer').style.display = 'block';
     loadDesktop();
     updateSidebarData();
+    initLockScreenInteraction();
 });
 
 function renderUI() {
@@ -175,7 +404,7 @@ function renderUI() {
     let pHTML = '';
     
     for(let id in APPS) {
-        if(APPS[id].pinned) {
+        if(APPS[id].pinned && isAppInstalled(id)) {
             dHTML += '<div class="dock-item" data-id="'+id+'" onmousedown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
             pHTML += '<div class="pinned-item" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'"><span>'+APPS[id].title+'</span></div>';
         }
@@ -184,6 +413,23 @@ function renderUI() {
     dock.innerHTML = dHTML;
     pGrid.innerHTML = pHTML;
     populateDrawer();
+    renderQuickLaunch();
+}
+
+function renderQuickLaunch() {
+    let list = document.getElementById('quick-launch-list');
+    if(!list) return;
+    let html = '';
+    for(let i = 0; i < installedIds.length; i++) {
+        let id = shellAppId(installedIds[i]);
+        let a = APPS[id];
+        if(!a) continue;
+        html += '<div class="sidebar__card" role="button" tabindex="0" onclick="toggleApp(\'' + id + '\')">'
+            + '<img class="sidebar__icon" src="' + a.icon + '" alt="' + a.title + ' icon">'
+            + '<div class="sidebar__info"><strong>' + a.title + '</strong></div>'
+            + '</div>';
+    }
+    list.innerHTML = html;
 }
 
 function openDockCtx(e, id) {
@@ -284,6 +530,7 @@ function skipBootSequence() {
     if(lay) {
         lay.style.opacity = '0';
         document.getElementById('lock-screen').classList.add('active');
+        lockArmedAt = Date.now();
         
         let lv = document.getElementById('lock-video');
         if(lv.style.display !== 'none') {
@@ -311,25 +558,81 @@ function showNotification(title, msg) {
 }
 
 var welcomeShown = false;
+var isUnlocking = false;
+var lockArmedAt = 0;
+
 window.unlockSystem = function() {
     let scr = document.getElementById('lock-screen');
-    scr.classList.add('slide-up');
+    if(!scr || isUnlocking || !scr.classList.contains('active')) return;
+    // Ignore the input that dismissed the boot sequence so skipping boot never unlocks too.
+    if(Date.now() - lockArmedAt < 550) return;
+    isUnlocking = true;
+    scr.classList.add('unlocking');
+
     setTimeout(function() {
-        scr.classList.remove('active');
+        scr.classList.add('slide-up');
         isDesktopActive = true;
-        document.getElementById('lock-video').pause();
-        
+        let lv = document.getElementById('lock-video');
+        if(lv) lv.pause();
+
         if(!sysConfig.optBg) {
             let bV = document.getElementById('bg-video');
-            if(bV.style.display !== 'none') bV.play().catch(function(e){});
+            if(bV && bV.style.display !== 'none') bV.play().catch(function(e){});
         }
         if(!welcomeShown) {
-            showNotification("Welcome To cgOS V2", "Search EDU is ready!");
+            showNotification("Welcome To cgOS V2", "Assistant, cgChess and the App Store are ready — swipe up any time to lock again.");
             welcomeShown = true;
         }
-    }, 600);
+    }, 420);
+
+    setTimeout(function() {
+        scr.classList.remove('active', 'unlocking', 'slide-up');
+        isUnlocking = false;
+    }, 1500);
+
     resetIdle();
 };
+
+function initLockScreenInteraction() {
+    let scr = document.getElementById('lock-screen');
+    if(!scr) return;
+    let unlockBtn = document.getElementById('unlock-btn');
+    if(unlockBtn) {
+        unlockBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            unlockSystem();
+        });
+    }
+
+    scr.addEventListener('click', function(e) {
+        if(e.target.closest('.lock-bottom')) return;
+        unlockSystem();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if(!scr.classList.contains('active') || isUnlocking) return;
+        if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            unlockSystem();
+        }
+    });
+
+    scr.addEventListener('wheel', function(e) {
+        if(e.deltaY < -6) unlockSystem();
+    }, { passive: true });
+
+    let dragStartY = null;
+    scr.addEventListener('pointerdown', function(e) {
+        // A tap on the unlock button is handled by its own click handler.
+        if(e.target.closest('#unlock-btn')) return;
+        dragStartY = e.clientY;
+    });
+    scr.addEventListener('pointerup', function(e) {
+        if(dragStartY !== null && dragStartY - e.clientY > 48) unlockSystem();
+        dragStartY = null;
+    });
+    scr.addEventListener('pointercancel', function() { dragStartY = null; });
+}
 
 var activeAnimatedCanvases = { lock: false, bg: false };
 var animatedWpState = {
@@ -598,6 +901,8 @@ function updateWallpaperLoop() {
 function updateClock() {
     let n = new Date();
     let mShort = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    let mLong = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    let dLong = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     
     let hrs = n.getHours().toString().padStart(2, '0');
     let min = n.getMinutes().toString().padStart(2, '0');
@@ -606,14 +911,22 @@ function updateClock() {
     let yr = n.getFullYear();
     let timeStr = hrs + ':' + min + ':' + sec;
     let dateStr = dNum + ' ' + mShort[n.getMonth()] + ' ' + yr;
+
+    // Lock screen reads like an iOS lock screen: 12-hour clock, day + date line above it.
+    let h12 = n.getHours() % 12;
+    if(h12 === 0) h12 = 12;
+    let lockTimeStr = h12 + ':' + min;
+    let lockDayStr = dLong[n.getDay()] + ', ' + mLong[n.getMonth()] + ' ' + n.getDate();
     
     let lDat = document.getElementById('lock-date');
     let lTim = document.getElementById('lock-time');
+    let lDay = document.getElementById('lock-date-full');
     let hTim = document.getElementById('hud-time');
     let hDat = document.getElementById('hud-date');
     
-    if(lTim) lTim.innerText = timeStr;
+    if(lTim) lTim.innerText = lockTimeStr;
     if(lDat) lDat.innerText = dateStr;
+    if(lDay) lDay.innerText = lockDayStr;
     if(hTim) hTim.innerText = timeStr;
     if(hDat) hDat.innerText = dateStr;
 }
@@ -679,8 +992,10 @@ setInterval(function() {
             idleTime = 0; 
         } else {
             isDesktopActive = false;
-            scr.classList.remove('slide-up');
+            isUnlocking = false;
+            scr.classList.remove('slide-up', 'unlocking');
             scr.classList.add('active');
+            lockArmedAt = Date.now();
             document.getElementById('bg-video').pause();
             let lv = document.getElementById('lock-video');
             if(lv.style.display !== 'none') lv.play().catch(function(e){});
@@ -688,19 +1003,13 @@ setInterval(function() {
     }
 }, 1000);
 
-window.launchLastPlayed = function() { toggleApp('searchedu'); };
-window.openUpdateLog = function() {
-    let u = document.getElementById('update-modal');
-    if(u && u.showModal) u.showModal();
-    else if(u) u.style.display = 'flex';
-};
-
 function updateSidebarData() {}
 
 function populateDrawer() {
     let g = document.getElementById('drawer-grid');
     g.innerHTML = '';
     for(let key in APPS) {
+        if(!isAppInstalled(key)) continue;
         let a = APPS[key];
         let d = document.createElement('div');
         d.className = 'drawer-item';
@@ -740,7 +1049,57 @@ function toggleAppDrawer() {
     }
 }
 
+function sendAchromaNavigate(url) {
+    let frame = document.getElementById('frame-achroma');
+    if(!frame || !frame.contentWindow) return false;
+    frame.contentWindow.postMessage({ type: 'cgos:navigate', url: url }, window.location.origin);
+    return true;
+}
+
+function setWindowTitle(id, title) {
+    let win = document.getElementById('win-' + id);
+    if(!win) return;
+    let label = win.querySelector('.win-title');
+    if(label) label.textContent = title;
+}
+
+function openWebDestination(id) {
+    let a = APPS[id];
+    if(!a || !a.webUrl) return;
+    let existing = document.getElementById('win-achroma');
+
+    if(existing) {
+        existing.classList.remove('minimized');
+        existing.classList.add('active');
+        existing.style.zIndex = ++highestZ;
+        activeWindowId = 'achroma';
+        startImmersiveMode(existing);
+        setWindowTitle('achroma', a.title);
+        sendAchromaNavigate(a.webUrl);
+        return;
+    }
+
+    openWindow('achroma');
+    setWindowTitle('achroma', a.title);
+    let frame = document.getElementById('frame-achroma');
+    if(!frame) return;
+    let send = function() { sendAchromaNavigate(a.webUrl); };
+    frame.addEventListener('load', function() { setTimeout(send, 180); }, { once: true });
+    setTimeout(send, 1400);
+    setTimeout(send, 3200);
+}
+
 function toggleApp(id) {
+    let appDef = APPS[id];
+    if(!appDef) return;
+    if(appDef.webUrl) {
+        openWebDestination(id);
+        return;
+    }
+    if(!isAppInstalled(id)) {
+        showNotification('Not installed', appDef.title + ' is not installed. Open the App Store to add it.');
+        return;
+    }
     let w = document.getElementById('win-' + id);
     if(w) {
         if(w.classList.contains('minimized')) {
@@ -761,7 +1120,66 @@ function toggleApp(id) {
     }
 }
 
+var SETTINGS_APP_CSS = [
+    "body{background:#000;color:#fff;font-family:'Rajdhani',sans-serif;padding:25px;margin:0;outline:none}",
+    "*{outline:none;-webkit-tap-highlight-color:transparent}",
+    ".config__main-header{color:#fff;border-bottom:2px solid #333;padding-bottom:10px;font-weight:700;font-family:'Orbitron',sans-serif;letter-spacing:1px;margin:0 0 18px}",
+    ".config__category{color:#fff;font-weight:bold;margin:24px 0 10px;display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}",
+    ".config__card{background:#111;border:1px solid #333;padding:15px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;transition:.2s}",
+    ".config__card--clickable{cursor:pointer}",
+    ".config__card--clickable:hover{background:#1a1a1a;border-color:#555;transform:translateX(5px)}",
+    ".config__info{display:flex;gap:15px;align-items:center}",
+    ".config__icon{color:#888;font-size:1.5rem;width:30px;text-align:center}",
+    ".config__text{display:flex;flex-direction:column}",
+    ".config__text strong{color:#fff;font-size:15px}",
+    ".config__text small{color:#888;font-size:13px}",
+    ".config__select{background:#222;color:#fff;border:1px solid #444;padding:8px;border-radius:6px;font-family:inherit}",
+    ".config__input-sm{width:40px;height:30px;color:#fff;background:#222;border:1px solid #555;text-align:center;font-size:1.2rem;font-weight:bold;border-radius:4px}",
+    ".switch{position:relative;display:inline-block;width:40px;height:20px}",
+    ".switch input{opacity:0;width:0;height:0}",
+    ".slider{position:absolute;cursor:pointer;inset:0;background-color:#444;transition:.3s;border-radius:34px}",
+    ".slider:before{position:absolute;content:'';height:14px;width:14px;left:3px;bottom:3px;background-color:#fff;transition:.3s;border-radius:50%}",
+    "input:checked + .slider{background-color:#fff}",
+    "input:checked + .slider:before{transform:translateX(20px);background-color:#000}",
+    ".modal__backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(10px)}",
+    ".faq-box{background:#111;border:1px solid #333;border-radius:16px;padding:30px;width:500px;max-width:90%;font-family:'Rajdhani',sans-serif;color:#fff}",
+    ".faq-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:15px;margin-bottom:20px}",
+    ".faq-header h2{font-family:'Orbitron',sans-serif;letter-spacing:1px;font-size:20px;margin:0}",
+    ".faq-item{margin-bottom:20px}",
+    ".faq-item h3{font-size:16px;color:#fff;margin:0 0 5px}",
+    ".faq-item p{font-size:13px;color:#aaa;line-height:1.5;margin:0}",
+    ".faq-close{cursor:pointer;font-size:1.5rem;color:#fff}"
+].join('\n');
+
+var SETTINGS_APP_JS = [
+    "var prefs = (window.parent && window.parent.sysConfig) || {};",
+    "function chk(id, v){ var el = document.getElementById(id); if(el) el.checked = !!v; }",
+    "chk('chk-bg', prefs.optBg); chk('chk-boot', prefs.shortBoot); chk('chk-idle', prefs.idleLock); chk('chk-redir', prefs.redirectConfirm);",
+    "var cs = document.getElementById('cloak-select'); if(cs) cs.value = prefs.cloak || 'none';",
+    "var pi = document.getElementById('panic-input'); if(pi) pi.value = prefs.panicKey || '';",
+    "function toggleFaq(){ var d = document.getElementById('faq-modal'); if(!d) return; d.style.display = (d.style.display === 'flex') ? 'none' : 'flex'; }",
+    "window.toggleFaq = toggleFaq;",
+    "var fc = document.querySelector('.faq-close'); if(fc) fc.onclick = toggleFaq;"
+].join('\n');
+
+function renderSettingsApp(id) {
+    let frame = document.getElementById('frame-' + id);
+    let tpl = document.getElementById('code-settings');
+    if(!frame || !tpl) return;
+    frame.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+        '<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">' +
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">' +
+        '<style>' + SETTINGS_APP_CSS + '</style></head><body>' + tpl.innerHTML +
+        '<script>' + SETTINGS_APP_JS + '<\/script></body></html>';
+}
+
 function openWindow(id) {
+    let appDef = APPS[id];
+    if(appDef && appDef.webUrl) {
+        openWebDestination(id);
+        return;
+    }
+    if(!isAppInstalled(id)) return;
     let m = document.getElementById('start-menu');
     if(m) {
         m.classList.remove('open');
@@ -775,87 +1193,25 @@ function openWindow(id) {
         let dat = APPS[id] || {title: 'APP', path: 'about:blank'};
         win = document.createElement('div');
         win.id = 'win-' + id;
-        win.className = 'window active header-visible';
+        win.className = 'window active';
         win.style.zIndex = ++highestZ;
         
-        let iframeStr = dat.internal ? '<iframe id="frame-' + id + '"></iframe>' : '<iframe id="frame-' + id + '" src="' + dat.path + '" allowfullscreen allow="display-capture; autoplay; fullscreen; gamepad; microphone; camera; clipboard-read; clipboard-write"></iframe>';
+        let iframeStr = dat.internal
+            ? '<iframe id="frame-' + id + '" title="' + dat.title + '"></iframe>'
+            : '<iframe id="frame-' + id + '" title="' + dat.title + '" src="' + dat.path + '" allowfullscreen allow="display-capture; autoplay; fullscreen; gamepad; microphone; camera; clipboard-read; clipboard-write"></iframe>';
         
-        win.innerHTML = '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'' + id + '\')"><div class="win-title">' + dat.title + '</div><div class="win-controls"><div class="win-btn btn-min" onclick="minimizeWindow(\'' + id + '\')"></div><div class="win-btn btn-close" onclick="closeWindow(\'' + id + '\')"></div></div></div><div class="win-body">' + iframeStr + '</div>';
+        win.innerHTML = '<div class="win-header" onmousedown="DragSystem.startWinDrag(event, \'' + id + '\')" ondblclick="toggleWinMax(\'' + id + '\')">' +
+            '<div class="win-title">' + dat.title + '</div>' +
+            '<div class="win-controls">' +
+                '<div class="win-btn btn-min" role="button" tabindex="0" title="Minimize" aria-label="Minimize" onclick="minimizeWindow(\'' + id + '\')"></div>' +
+                '<div class="win-btn btn-max" role="button" tabindex="0" title="Maximize or restore" aria-label="Maximize or restore" onclick="toggleWinMax(\'' + id + '\')"></div>' +
+                '<div class="win-btn btn-close" role="button" tabindex="0" title="Close" aria-label="Close" onclick="closeWindow(\'' + id + '\')"></div>' +
+            '</div></div>' +
+            '<div class="win-body">' + iframeStr + '</div>';
         
         layer.appendChild(win);
         
-        if(dat.internal && id === 'settings') {
-            let f = document.getElementById('frame-' + id);
-            if(f) {
-                let html = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
-                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-                    <style>
-                        body { background: #000; color: #fff; font-family: 'Rajdhani', sans-serif; padding: 25px; margin: 0; outline: none; }
-                        * { outline: none; -webkit-tap-highlight-color: transparent; }
-                        h2 { border-bottom: 2px solid #333; padding-bottom: 10px; font-weight: 700; letter-spacing: 1px; }
-                        .setting-card { background: #111; border: 1px solid #333; padding: 15px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-                        .setting-text { display: flex; flex-direction: column; }
-                        .setting-text b { color: #fff; font-size: 15px; }
-                        .setting-text small { color: #888; font-size: 13px; }
-                        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
-                        .switch input { opacity: 0; width: 0; height: 0; }
-                        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #444; transition: .3s; border-radius: 34px; }
-                        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: #fff; transition: .3s; border-radius: 50%; }
-                        input:checked + .slider { background-color: #fff; }
-                        input:checked + .slider:before { transform: translateX(20px); background-color: #000; }
-                        input[type="text"], select { background: #222; color: #fff; border: 1px solid #444; padding: 6px; border-radius: 6px; }
-                        input:focus, select:focus { border-color: #888; }
-                    </style>
-                </head>
-                <body>
-                    <h2>SYSTEM CONFIGURATION</h2>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Optimized Background</b><small>Disables video background</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-bg" onchange="window.parent.updateSysSetting('optBg',this.checked)"><span class="slider"></span></label>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Fast Boot</b><small>Skips the startup sequence</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-boot" onchange="window.parent.updateSysSetting('shortBoot',this.checked)"><span class="slider"></span></label>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Idle Lock Screen</b><small>Locks system when away for 3 minutes</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-idle" onchange="window.parent.updateSysSetting('idleLock',this.checked)"><span class="slider"></span></label>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Redirect Confirmation</b><small>Helps Protect Against GoGuardian tracking!</small></div>
-                        <label class="switch"><input type="checkbox" id="chk-redir" onchange="window.parent.updateSysSetting('redirectConfirm',this.checked)"><span class="slider"></span></label>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Tab Cloaking</b><small>Disguises OS as another site</small></div>
-                        <select id="cloak-select" onchange="window.parent.updateCloak(this.value)">
-                            <option value="none">None (cgOS)</option>
-                            <option value="google">Google</option>
-                            <option value="drive">Google Drive</option>
-                            <option value="canvas">Canvas</option>
-                        </select>
-                    </div>
-                    <div class="setting-card">
-                        <div class="setting-text"><b>Panic Key</b><small>Instant site redirection shortcut</small></div>
-                        <input type="text" id="panic-input" maxlength="1" style="width:40px; text-align:center; font-weight:bold; font-size:16px;" onkeyup="window.parent.updateSysSetting('panicKey',this.value)">
-                    </div>
-                    <script>
-                        var prefs = window.parent.sysConfig;
-                        document.getElementById('chk-bg').checked = prefs.optBg;
-                        document.getElementById('chk-boot').checked = prefs.shortBoot;
-                        document.getElementById('chk-idle').checked = prefs.idleLock;
-                        document.getElementById('chk-redir').checked = prefs.redirectConfirm;
-                        document.getElementById('cloak-select').value = prefs.cloak;
-                        document.getElementById('panic-input').value = prefs.panicKey;
-                    <\/script>
-                </body>
-                </html>`;
-                f.srcdoc = html;
-            }
-        }
+        if(dat.internal && id === 'settings') renderSettingsApp(id);
     } else {
         win.classList.remove('minimized');
         win.classList.add('active');
@@ -884,7 +1240,9 @@ function minimizeWindow(id) {
 }
 
 function startImmersiveMode(win) {
-    document.getElementById('dock-container').classList.add('dock-hidden');
+    let dock = document.getElementById('dock-container');
+    if(win && win.classList.contains('floating')) dock.classList.remove('dock-hidden');
+    else dock.classList.add('dock-hidden');
     win.classList.remove('header-visible');
 }
 
@@ -1112,9 +1470,96 @@ document.addEventListener('contextmenu', function(e) {
     }
 });
 
+var WIN_MIN_W = 380, WIN_MIN_H = 260;
+
+function addResizeHandles(win) {
+    if(win.querySelector('.win-resize')) return;
+    ['n','s','e','w','ne','nw','se','sw'].forEach(function(dir) {
+        let handle = document.createElement('div');
+        handle.className = 'win-resize';
+        handle.dataset.dir = dir;
+        handle.addEventListener('pointerdown', function(ev) { startWindowResize(ev, win, dir); });
+        win.appendChild(handle);
+    });
+}
+
+function startWindowResize(ev, win, dir) {
+    if(ev.button !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    let start = {
+        x: ev.clientX, y: ev.clientY,
+        left: win.offsetLeft, top: win.offsetTop,
+        width: win.offsetWidth, height: win.offsetHeight
+    };
+    win.classList.add('resizing');
+
+    function onMove(e) {
+        let dx = e.clientX - start.x;
+        let dy = e.clientY - start.y;
+        let left = start.left, top = start.top, width = start.width, height = start.height;
+
+        if(dir.indexOf('e') > -1) width = Math.max(WIN_MIN_W, start.width + dx);
+        if(dir.indexOf('s') > -1) height = Math.max(WIN_MIN_H, start.height + dy);
+        if(dir.indexOf('w') > -1) {
+            width = Math.max(WIN_MIN_W, start.width - dx);
+            left = start.left + (start.width - width);
+        }
+        if(dir.indexOf('n') > -1) {
+            height = Math.max(WIN_MIN_H, start.height - dy);
+            top = start.top + (start.height - height);
+        }
+
+        win.style.left = Math.max(0, left) + 'px';
+        win.style.top = Math.max(0, top) + 'px';
+        win.style.width = width + 'px';
+        win.style.height = height + 'px';
+    }
+
+    function onUp() {
+        win.classList.remove('resizing');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+}
+
+function setWinFloating(id, on) {
+    let win = document.getElementById('win-' + id);
+    if(!win) return;
+    if(on === win.classList.contains('floating')) return;
+
+    if(on) {
+        let vw = window.innerWidth, vh = window.innerHeight;
+        let width = Math.max(WIN_MIN_W, Math.min(1200, Math.round(vw * 0.84)));
+        let height = Math.max(WIN_MIN_H, Math.min(860, Math.round(vh * 0.84)));
+        win.classList.add('floating');
+        win.style.left = Math.round((vw - width) / 2) + 'px';
+        win.style.top = Math.round((vh - height) / 2) + 'px';
+        win.style.width = width + 'px';
+        win.style.height = height + 'px';
+        addResizeHandles(win);
+        document.getElementById('dock-container').classList.remove('dock-hidden');
+    } else {
+        win.classList.remove('floating', 'dragging', 'resizing');
+        win.style.left = win.style.top = win.style.width = win.style.height = '';
+        win.querySelectorAll('.win-resize').forEach(function(h) { h.remove(); });
+        startImmersiveMode(win);
+    }
+}
+
+window.toggleWinMax = function(id) {
+    let win = document.getElementById('win-' + id);
+    if(!win) return;
+    setWinFloating(id, !win.classList.contains('floating'));
+};
+
 var DragSystem = {
     dragging: false, startPos: {x:0,y:0}, sourceType: null, sourceEl: null,
-    idx: null, appId: null, proxy: document.getElementById('drag-proxy'),
+    idx: null, appId: null, winId: null, winOrigin: null, winWasMax: false,
+    proxy: document.getElementById('drag-proxy'),
     pImg: document.getElementById('proxy-img'), badge: document.getElementById('folder-badge'),
     
     init: function() {
@@ -1130,9 +1575,47 @@ var DragSystem = {
     },
     
     startWinDrag: function(e, id) {
+        if(e.button !== 0 || (e.target.closest && e.target.closest('.win-btn'))) return;
+        let win = document.getElementById('win-' + id);
+        if(!win) return;
         this.startPos = {x: e.clientX, y: e.clientY};
-        this.sourceType = 'window'; this.sourceEl = document.getElementById('win-' + id);
+        this.sourceType = 'window';
+        this.sourceEl = win;
+        this.winId = id;
         this.isDragMove = false;
+        this.dragging = false;
+        this.winWasMax = !win.classList.contains('floating');
+        this.winOrigin = {x: win.offsetLeft, y: win.offsetTop, w: win.offsetWidth, h: win.offsetHeight};
+    },
+
+    dragWindow: function(e) {
+        let win = this.sourceEl;
+        if(!win) return;
+
+        if(this.winWasMax) {
+            let rect = win.getBoundingClientRect();
+            let ratio = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+            let width = Math.round(Math.min(1200, Math.max(WIN_MIN_W, window.innerWidth * 0.84)));
+            let height = Math.round(Math.min(860, Math.max(WIN_MIN_H, window.innerHeight * 0.84)));
+            setWinFloating(this.winId, true);
+            let left = Math.max(0, Math.min(Math.round(e.clientX - width * ratio), window.innerWidth - width));
+            let top = Math.max(0, Math.min(Math.round(e.clientY - 20), window.innerHeight - 60));
+            win.style.left = left + 'px';
+            win.style.top = top + 'px';
+            win.style.width = width + 'px';
+            win.style.height = height + 'px';
+            this.winOrigin = {x: left, y: top, w: width, h: height};
+            this.winWasMax = false;
+            this.startPos = {x: e.clientX, y: e.clientY};
+        }
+
+        let nx = this.winOrigin.x + (e.clientX - this.startPos.x);
+        let ny = this.winOrigin.y + (e.clientY - this.startPos.y);
+        nx = Math.max(-this.winOrigin.w + 120, Math.min(nx, window.innerWidth - 120));
+        ny = Math.max(0, Math.min(ny, window.innerHeight - 44));
+        win.style.left = nx + 'px';
+        win.style.top = ny + 'px';
+        win.classList.add('dragging');
     },
     
     move: function(e) {
@@ -1142,6 +1625,12 @@ var DragSystem = {
         
         if(dx > 3 || dy > 3) {
             this.dragging = true; this.isDragMove = true;
+
+            if(this.sourceType === 'window') {
+                this.dragWindow(e);
+                return;
+            }
+
             if(this.sourceType === 'desktop' || this.sourceType === 'drawer' || this.sourceType === 'dock') {
                 if(this.sourceType === 'drawer') toggleAppDrawer();
                 this.proxy.style.display = 'block';
@@ -1166,6 +1655,13 @@ var DragSystem = {
     
     end: function(e) {
         if(!this.sourceEl) return;
+
+        if(this.sourceType === 'window') {
+            this.sourceEl.classList.remove('dragging');
+            this.reset();
+            return;
+        }
+
         if(!this.isDragMove && this.sourceType === 'desktop') { this.reset(); return; }
         if(!this.dragging) { this.reset(); return; }
         
@@ -1213,8 +1709,10 @@ var DragSystem = {
     
     reset: function() {
         this.dragging = false;
+        this.isDragMove = false;
         if(this.sourceEl) this.sourceEl.style.opacity = '1';
         this.sourceEl = null;
+        this.winWasMax = false;
         this.proxy.style.display = 'none';
         this.badge.style.display = 'none';
     }
