@@ -4,36 +4,35 @@ var _devBuildVer = "3.0.1";
 var APPS = {
     'achroma': {
         title: 'Achroma',
+        desc: 'Private Web Browser',
         path: 'script/Apps/Achroma/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230b0b0d' stroke='%23333' stroke-width='2'/><path d='M32 14 46 50h-7.5l-2.7-7.5h-7.6L25.5 50H18Zm0 12.5-2.4 9h4.8Z' fill='%23fff'/></svg>",
         pinned: true
     },
-    'searchedu': {
-        title: 'Search EDU',
-        path: 'script/Apps/SearchEDU/index.html',
-        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23111' stroke='%23444' stroke-width='2'/><circle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='4'/><line x1='37' y1='37' x2='48' y2='48' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>",
-        pinned: true
-    },
     'chatroom': {
         title: 'Global Chat',
+        desc: 'Live Community Rooms',
         path: 'script/Apps/Chatroom/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235865F2'/><path d='M44.5 21.3a22.5 22.5 0 0 0-5.6-1.7c-.2.4-.5 1-.7 1.4a20.8 20.8 0 0 0-6.4 0c-.2-.5-.5-1-.7-1.4a22.4 22.4 0 0 0-5.6 1.7C21.9 26.6 21 31.8 21.4 36.9a22.7 22.7 0 0 0 6.8 3.5c.5-.8 1-1.6 1.4-2.4-.8-.3-1.5-.6-2.2-1 .2-.1.4-.3.5-.4 4.3 2 9 2 13.2 0 .2.1.4.3.5.4-.7.4-1.4.8-2.2 1 .4.8.9 1.7 1.4 2.4a22.6 22.6 0 0 0 6.8-3.5c.5-5.9-.9-11-3.1-15.6zM28.2 33.8c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7c1.4 0 2.5 1.2 2.4 2.7 0 1.5-1.1 2.7-2.4 2.7zm7.6 0c-1.3 0-2.4-1.2-2.4-2.7s1.1-2.7 2.4-2.7c1.4 0 2.5 1.2 2.4 2.7 0 1.5-1.1 2.7-2.4 2.7z' fill='%23fff'/></svg>",
         pinned: true
     },
     'camera': {
         title: 'Camera',
+        desc: 'Photos, Videos & Filters',
         path: 'script/Apps/Camera/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2316181d' stroke='%23333' stroke-width='2'/><rect x='14' y='21' width='36' height='25' rx='6' fill='none' stroke='%23fff' stroke-width='3'/><path d='M24 21l2.5-5h11L40 21' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/><circle cx='32' cy='33.5' r='7.5' fill='none' stroke='%23f2b705' stroke-width='3'/><circle cx='43' cy='27' r='2' fill='%23fff'/></svg>",
         pinned: true
     },
     'cameraroll': {
         title: 'Camera Roll',
+        desc: 'Saved Photos & Clips',
         path: 'script/Apps/CameraRoll/index.html',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2314151a' stroke='%23333' stroke-width='2'/><rect x='14' y='17' width='36' height='30' rx='5' fill='%23222630' stroke='%23fff' stroke-width='2.5'/><circle cx='24' cy='26' r='3.5' fill='%23f2b705'/><path d='M16 42l10-10 7 7 6-5 9 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>",
         pinned: true
     },
     'settings': {
         title: 'Settings',
+        desc: 'System Preferences',
         path: '',
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23141417' stroke='%23333' stroke-width='2'/><path d='M32 24a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z' fill='%23fff'/><path d='M45.6 35.6a13.7 13.7 0 0 0 0-7.2l3.1-2.3-3-5.2-3.6 1.5a13.9 13.9 0 0 0-6.2-3.6L35 15h-6l-.9 3.8a13.9 13.9 0 0 0-6.2 3.6L18.3 21l-3 5.2 3.1 2.3a13.7 13.7 0 0 0 0 7.2L15.3 38l3 5.2 3.6-1.5a13.9 13.9 0 0 0 6.2 3.6L29 49h6l.9-3.8a13.9 13.9 0 0 0 6.2-3.6l3.6 1.5 3-5.2-3.1-2.3Z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/></svg>",
         pinned: false,
@@ -198,6 +197,21 @@ function renderUI() {
     dock.innerHTML = dHTML;
     pGrid.innerHTML = pHTML;
     populateDrawer();
+    renderQuickLaunch();
+}
+
+function renderQuickLaunch() {
+    let list = document.getElementById('quick-launch-list');
+    if(!list) return;
+    let html = '';
+    for(let id in APPS) {
+        let a = APPS[id];
+        html += '<div class="sidebar__card" role="button" tabindex="0" onclick="toggleApp(\'' + id + '\')">'
+            + '<img class="sidebar__icon" src="' + a.icon + '" alt="' + a.title + ' Icon">'
+            + '<div class="sidebar__info"><strong>' + a.title + '</strong><small>' + (a.desc || '') + '</small></div>'
+            + '</div>';
+    }
+    list.innerHTML = html;
 }
 
 function openDockCtx(e, id) {
@@ -770,13 +784,6 @@ setInterval(function() {
         }
     }
 }, 1000);
-
-window.launchLastPlayed = function() { toggleApp('searchedu'); };
-window.openUpdateLog = function() {
-    let u = document.getElementById('update-modal');
-    if(u && u.showModal) u.showModal();
-    else if(u) u.style.display = 'flex';
-};
 
 function updateSidebarData() {}
 
