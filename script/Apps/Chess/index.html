@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cgChess — Play Grandmaster Bots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="chess.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ======================= TOP BAR ======================= -->
+    <header class="topbar">
+      <div class="wordmark" title="cgChess">
+        <span class="wordmark-knight">&#9822;</span>
+        <span class="wordmark-text">cg<em>Chess</em></span>
+      </div>
+      <nav class="tabs" aria-label="Mode">
+        <button id="tab-bots" class="tab active" data-view="bots">Play Bots</button>
+        <button id="tab-mp" class="tab" data-view="mp">Multiplayer</button>
+        <button id="tab-rating" class="tab" data-view="rating">Rating</button>
+      </nav>
+      <div class="topbar-tools">
+        <button id="sound-toggle" class="icon-btn" title="Toggle sound" aria-label="Toggle sound"><span id="sound-icon">&#128266;</span></button>
+        <input id="sound-volume" type="range" min="0" max="100" value="70" title="Sound volume" aria-label="Sound volume" />
+      </div>
+    </header>
+
+    <main id="main">
+
+      <!-- ======================= BOT LIBRARY ======================= -->
+      <section id="view-bots" class="view active">
+        <div class="library-head">
+          <div class="library-title">
+            <h2>Bot Library</h2>
+            <p id="bot-count">Loading bots&hellip;</p>
+          </div>
+          <div class="library-filters">
+            <input id="bot-search" type="search" placeholder="Search name, style, personality&hellip;" autocomplete="off" />
+            <select id="bot-tier-filter" aria-label="Filter by tier">
+              <option value="all">All tiers</option>
+              <option value="beginner">Beginner 400&ndash;900</option>
+              <option value="intermediate">Intermediate 900&ndash;1400</option>
+              <option value="advanced">Advanced 1400&ndash;1900</option>
+              <option value="master">Master 1900&ndash;2400</option>
+              <option value="elite">Elite 2400&ndash;2900</option>
+            </select>
+            <select id="bot-sort" aria-label="Sort bots">
+              <option value="rating-asc">Rating &#8593;</option>
+              <option value="rating-desc" selected>Rating &#8595;</option>
+              <option value="name">Name A&ndash;Z</option>
+            </select>
+          </div>
+        </div>
+        <div id="bot-tier-chips" class="tier-chips"></div>
+        <div id="bot-grid" class="bot-grid"></div>
+        <div id="bot-empty" class="empty-note" hidden>No bots match your search.</div>
+      </section>
+
+      <!-- ======================= MULTIPLAYER ======================= -->
+      <section id="view-mp" class="view">
+        <div id="mp-net-status" class="net-status">Not connected</div>
+
+        <div id="mp-connect" class="mp-card">
+          <h2 class="mp-title">&#9822; Live Multiplayer</h2>
+          <p class="mp-sub">Challenge other cgOS players in real time. Pick a time control, share the lobby code, and play.</p>
+          <label class="field-label" for="mp-name">Display name</label>
+          <input id="mp-name" type="text" maxlength="24" placeholder="Your name" autocomplete="off" />
+          <button id="mp-connect-btn" class="btn gold big">Connect</button>
+        </div>
+
+        <div id="mp-home" hidden>
+          <div class="mp-columns">
+            <div class="mp-card">
+              <h3>Create a lobby</h3>
+              <label class="field-label" for="mp-time">Time control</label>
+              <select id="mp-time"></select>
+              <label class="field-label" for="mp-color">Play as</label>
+              <select id="mp-color">
+                <option value="random">Random color</option>
+                <option value="w">White</option>
+                <option value="b">Black</option>
+              </select>
+              <button id="mp-create" class="btn gold big">Create lobby</button>
+            </div>
+            <div class="mp-card">
+              <h3>Join a lobby</h3>
+              <label class="field-label" for="mp-code">Lobby code</label>
+              <input id="mp-code" type="text" maxlength="12" placeholder="e.g. KQ7-42" autocomplete="off" />
+              <button id="mp-join" class="btn big">Join</button>
+              <p class="mp-hint">Ask your opponent for their lobby code and paste it here.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="mp-lobby" hidden>
+          <div class="mp-card lobby-card">
+            <h3>Waiting room</h3>
+            <div class="lobby-code-wrap">
+              <div id="mp-lobby-code" class="lobby-code">----</div>
+              <button id="mp-copy-code" class="btn small" title="Copy lobby code">Copy</button>
+            </div>
+            <p class="mp-hint">Share this code with your opponent. The game starts when the host presses Start.</p>
+            <div id="mp-players" class="lobby-players"></div>
+            <div id="mp-lobby-status" class="lobby-status"></div>
+            <div class="lobby-actions">
+              <button id="mp-start" class="btn gold" hidden>Start game</button>
+              <button id="mp-leave" class="btn danger">Leave lobby</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= RATING ======================= -->
+      <section id="view-rating" class="view">
+        <div class="rating-head">
+          <h2>My Rating</h2>
+          <p id="rating-disclaimer" class="disclaimer">cgChess Rating &mdash; a private rating for games played here. Not an official FIDE or Chess.com rating.</p>
+        </div>
+        <div id="rating-cards" class="rating-cards"></div>
+        <div class="rating-chart-card">
+          <div class="chart-head">
+            <h3 id="spark-label">Bullet progression</h3>
+            <span id="spark-hint" class="chart-hint"></span>
+          </div>
+          <canvas id="sparkline" width="600" height="160" aria-label="Rating progression chart"></canvas>
+        </div>
+        <div class="history-card">
+          <div class="history-head">
+            <h3>Match history</h3>
+            <button id="btn-reset-stats" class="btn danger small">Reset stats</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+          <div id="rating-empty" class="empty-note" hidden>No games yet &mdash; beat some bots to build your rating.</div>
+        </div>
+      </section>
+
+      <!-- ======================= GAME (bots + multiplayer) ======================= -->
+      <section id="view-game" class="view game-view" hidden>
+        <div class="game-left">
+          <div id="opp-card" class="player-card">
+            <div id="opp-avatar" class="avatar">?</div>
+            <div class="player-meta">
+              <span id="opp-name" class="player-name">Opponent</span>
+              <span id="opp-rating" class="player-rating"></span>
+              <div id="opp-tray" class="tray" title="Captured pieces"></div>
+            </div>
+            <div class="player-right">
+              <span id="opp-material" class="material"></span>
+              <span id="opp-clock" class="clock">--:--</span>
+            </div>
+          </div>
+
+          <div id="board-wrap" class="board-wrap">
+            <div id="coord-ranks" class="coords ranks"></div>
+            <div id="board" class="board" data-theme="midnight">
+              <div id="board-squares" class="board-squares"></div>
+              <div id="board-overlays" class="board-overlays"></div>
+              <div id="board-pieces" class="board-pieces"></div>
+              <div id="board-banner" class="board-banner" hidden></div>
+              <div id="promo-picker" class="promo-picker" hidden>
+                <div class="promo-title">Promote to</div>
+                <div id="promo-choices" class="promo-choices"></div>
+              </div>
+            </div>
+            <div id="coord-files" class="coords files"></div>
+          </div>
+
+          <div id="my-card" class="player-card">
+            <div id="my-avatar" class="avatar">?</div>
+            <div class="player-meta">
+              <span id="my-name" class="player-name">You</span>
+              <span id="my-rating" class="player-rating"></span>
+              <div id="my-tray" class="tray" title="Captured pieces"></div>
+            </div>
+            <div class="player-right">
+              <span id="my-material" class="material"></span>
+              <span id="my-clock" class="clock">--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-right">
+          <div class="panel game-head">
+            <div class="game-head-text">
+              <span id="game-mode">Bot game</span>
+              <span id="game-time-label">5+0</span>
+            </div>
+            <button id="game-back" class="btn small ghost" title="Leave game">Exit</button>
+          </div>
+          <div class="panel moves-panel">
+            <div class="moves-head">
+              <h4>Moves</h4>
+              <button id="btn-live" class="btn small ghost" hidden>&#8635; Live</button>
+            </div>
+            <div id="move-list" class="move-list"></div>
+          </div>
+          <div class="panel controls-panel">
+            <div class="controls-row">
+              <button id="btn-flip" class="btn small" title="Flip board">&#8645; Flip</button>
+              <select id="board-theme" aria-label="Board theme" title="Board theme">
+                <option value="midnight" selected>Midnight</option>
+                <option value="obsidian">Obsidian</option>
+                <option value="ivory">Ivory</option>
+                <option value="emerald">Emerald</option>
+                <option value="crimson">Crimson</option>
+              </select>
+            </div>
+            <div class="controls-row">
+              <button id="btn-resign" class="btn danger small">Resign</button>
+              <button id="btn-draw" class="btn small">Offer draw</button>
+              <button id="btn-new" class="btn gold small">New game</button>
+            </div>
+            <div id="game-status" class="game-status" hidden></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================= BOT PROFILE MODAL ======================= -->
+    <div id="bot-profile" class="modal" hidden>
+      <div class="modal-card bp-card">
+        <button id="bp-close" class="modal-close" aria-label="Close">&#10005;</button>
+        <div class="bp-head">
+          <div id="bp-avatar" class="bp-avatar">?</div>
+          <div class="bp-head-meta">
+            <h3 id="bp-name">Bot</h3>
+            <div class="bp-badges">
+              <span id="bp-tier" class="badge">Beginner</span>
+              <span id="bp-rating" class="badge gold-badge">1200</span>
+              <span id="bp-style" class="badge">Style</span>
+            </div>
+          </div>
+        </div>
+        <blockquote id="bp-quote" class="bp-quote">&ldquo;&hellip;&rdquo;</blockquote>
+        <p id="bp-bio" class="bp-bio"></p>
+        <p id="bp-personality" class="bp-personality"></p>
+        <div class="bp-stats-row">
+          <span id="bp-stats" class="bp-stats"></span>
+          <span id="bp-opening" class="bp-opening"></span>
+        </div>
+        <div class="bp-bars">
+          <div class="bp-bar-row"><span>Aggression</span><div id="bp-bar-aggression" class="bp-bar"><i></i></div></div>
+          <div class="bp-bar-row"><span>Tactics</span><div id="bp-bar-tactics" class="bp-bar"><i></i></div></div>
+          <div class="bp-bar-row"><span>Positional</span><div id="bp-bar-positional" class="bp-bar"><i></i></div></div>
+          <div class="bp-bar-row"><span>Endurance</span><div id="bp-bar-endurance" class="bp-bar"><i></i></div></div>
+        </div>
+        <div class="bp-setup">
+          <div class="bp-setup-row">
+            <div class="bp-field">
+              <label class="field-label" for="bp-category">Category</label>
+              <select id="bp-category">
+                <option value="bullet">Bullet</option>
+                <option value="rapid" selected>Rapid</option>
+                <option value="bolt">Bolt</option>
+              </select>
+            </div>
+            <div class="bp-field">
+              <label class="field-label" for="bp-time">Time control</label>
+              <select id="bp-time"></select>
+            </div>
+            <div class="bp-field">
+              <label class="field-label" for="bp-color">Your color</label>
+              <select id="bp-color">
+                <option value="random" selected>Random</option>
+                <option value="w">White</option>
+                <option value="b">Black</option>
+              </select>
+            </div>
+          </div>
+          <button id="bp-start" class="btn gold big">Start game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= GAME OVER MODAL ======================= -->
+    <div id="gameover" class="modal" hidden>
+      <div class="modal-card go-card">
+        <h2 id="go-result" class="go-result">Checkmate</h2>
+        <p id="go-reason" class="go-reason">You win</p>
+        <p id="go-delta" class="go-delta"></p>
+        <div class="go-buttons">
+          <button id="go-rematch" class="btn gold">Play again</button>
+          <button id="go-close" class="btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= CONFIRM MODAL ======================= -->
+    <div id="confirm" class="modal" hidden>
+      <div class="modal-card confirm-card">
+        <h3 id="confirm-title">Are you sure?</h3>
+        <p id="confirm-text">This cannot be undone.</p>
+        <div class="go-buttons">
+          <button id="confirm-yes" class="btn danger">Yes</button>
+          <button id="confirm-no" class="btn ghost">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

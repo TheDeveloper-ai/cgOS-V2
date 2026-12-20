@@ -12,7 +12,6 @@ const HOME_DEFAULT = 'https://www.google.com';
 const SEARCH_DEFAULT = 'https://duckduckgo.com/?q=';
 const PREF_KEY = 'achroma_prefs_v1';
 const TABS_KEY = 'achroma_tabs_v1';
-const SHORTCUTS_KEY = 'achroma_shortcuts_v1';
 
 const root = document.getElementById('f0-root');
 const view = document.getElementById('achroma-view');
@@ -37,33 +36,24 @@ const reloadBtn = document.getElementById('f0-nav-reload-btn');
 const focusBtn = document.getElementById('f0-focus-btn');
 const sidebarToggle = document.getElementById('f0-sidebar-toggle-btn');
 const navCollapse = document.getElementById('f0-sidebar-nav-collapse-btn');
-const addShortcutBtn = document.getElementById('f0-add-shortcut-btn');
 
-const NAV_TARGETS = {
-  Games: 'https://www.crazygames.com',
-  Roblox: 'https://www.roblox.com',
-  Music: 'https://music.youtube.com',
-  Movies: 'https://www.youtube.com',
-  AI: 'https://duckduckgo.com/?q=DuckDuckGo+AI+Chat&ia=chat',
-  Chat: 'https://discord.com/app',
-  Linkgen: 'https://github.com/TheDeveloper-ai/Achroma'
+// Achroma is the entertainment and AI browser inside cgOS: three destinations only.
+const DESTINATIONS = {
+  movies: 'https://cinejoy.pk',
+  music: 'https://music.youtube.com'
 };
 
-const NOT_IN_BUILD = {
-  vms: 'Achroma VMs run in Achroma Cloud. They are not part of this build.',
-  shop: 'The Achroma Shop is not part of this build.',
-  plus: 'Achroma Plus is sold on achroma.app — it is not part of this build.',
-  sync: 'Cloud sync needs an Achroma account. It is not part of this build.',
-  linkgen: 'Linkgen is an Achroma Cloud service and is not part of this build.'
-};
-
-const DEFAULT_SHORTCUTS = [
-  { label: 'YouTube', url: 'https://www.youtube.com' },
-  { label: 'Discord', url: 'https://discord.com/app' },
-  { label: 'Google', url: 'https://www.google.com' },
-  { label: 'Spotify', url: 'https://open.spotify.com' },
-  { label: 'Instagram', url: 'https://www.instagram.com' }
-];
+function openAssistant() {
+  try {
+    if (window.parent && window.parent !== window && typeof window.parent.toggleApp === 'function') {
+      window.parent.toggleApp('assistant');
+      return;
+    }
+  } catch (err) {
+    /* fall through to the message below */
+  }
+  toast('Assistant is a cgOS app — open it from Quick Launch or the app drawer.');
+}
 
 const prefs = Object.assign(
   { layout: 'classic', wisp: WISP_DEFAULT, homeUrl: HOME_DEFAULT, search: SEARCH_DEFAULT },
@@ -299,7 +289,6 @@ function activateTab(id) {
   home.classList.toggle('is-hidden', showingPage);
   view.hidden = !showingPage;
   urlInput.value = tab.url || '';
-  document.getElementById('achroma-status-version').textContent = tab.url ? prettyUrl(tab.url) : 'v1';
   renderTabs();
   persistTabs();
   hideStatus();
@@ -399,68 +388,12 @@ function goHome() {
   view.hidden = true;
   home.classList.remove('is-hidden');
   urlInput.value = '';
-  document.getElementById('achroma-status-version').textContent = 'v1';
   renderTabs();
   persistTabs();
   hideStatus();
 }
 
 /* ---------------- shortcuts ---------------- */
-
-function shortcutIcon(label) {
-  const found = document.querySelector('#f0-sidebar-shortcuts [aria-label="' + label + '"] img');
-  if (found) return found.getAttribute('src');
-  return (
-    "data:image/svg+xml;utf8," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>'
-    )
-  );
-}
-
-function savedShortcuts() {
-  const stored = readJson(SHORTCUTS_KEY, null);
-  return Array.isArray(stored) ? stored : [];
-}
-
-function renderShortcuts() {
-  const rail = document.getElementById('f0-sidebar-shortcuts');
-  if (!rail) return;
-  const custom = savedShortcuts();
-  rail.querySelectorAll('[data-custom-shortcut]').forEach((el) => el.remove());
-  custom.forEach((item) => {
-    const el = document.createElement('div');
-    el.dataset.customShortcut = item.label;
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-label', item.label);
-    el.title = item.label;
-    el.innerHTML = '<img alt="' + item.label + '" src="' + shortcutIcon(item.label) + '">';
-    el.style.fontSize = '11px';
-    el.style.fontWeight = '600';
-    el.style.color = 'rgba(255,255,255,0.75)';
-    el.textContent = item.label.slice(0, 1).toUpperCase();
-    el.addEventListener('click', () => navigate(item.url));
-    rail.insertBefore(el, addShortcutBtn);
-  });
-}
-
-function addShortcut() {
-  const raw = window.prompt('Add a shortcut — enter a name and a URL, separated by a comma:', 'Example, example.com');
-  if (!raw) return;
-  const [namePart, urlPart] = raw.split(',');
-  const label = (namePart || '').trim();
-  const url = normalizeInput((urlPart || '').trim());
-  if (!label || !url) {
-    toast('Shortcut needs a name and a URL, e.g. "Example, example.com".');
-    return;
-  }
-  const custom = savedShortcuts();
-  custom.push({ label, url });
-  writeJson(SHORTCUTS_KEY, custom);
-  renderShortcuts();
-  toast('Added shortcut "' + label + '".');
-}
 
 /* ---------------- layout ---------------- */
 
@@ -530,20 +463,28 @@ function bindSettings() {
 
   document.getElementById('achroma-clear-tabs').addEventListener('click', () => {
     writeJson(TABS_KEY, []);
-    writeJson(SHORTCUTS_KEY, []);
     tabs.slice().forEach((t) => {
       if (t.iframe) t.iframe.remove();
     });
     tabs.length = 0;
-    renderShortcuts();
     newTab();
-    toast('Tabs and shortcuts reset.');
+    toast('Tabs reset.');
   });
 }
 
 /* ---------------- chrome wiring ---------------- */
 
 function bindChrome() {
+  // The cgOS shell opens web apps (Movies, Music, store listings) through this
+  // single Achroma instance instead of spawning a second proxy controller.
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (data && data.type === 'cgos:navigate' && typeof data.url === 'string') {
+      navigate(data.url);
+    }
+  });
+
   urlInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -604,48 +545,25 @@ function bindChrome() {
     document.getElementById('f0-sidebar-nav-collapse-label').textContent = collapsed ? 'Expand' : 'Collapse';
   });
 
-  // Shortcut rail
-  document.querySelectorAll('#f0-sidebar-shortcuts [aria-label]').forEach((el) => {
-    const label = el.getAttribute('aria-label');
-    const preset = DEFAULT_SHORTCUTS.find((s) => s.label === label);
-    if (!preset) return;
-    el.addEventListener('click', () => navigate(preset.url));
-    el.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') navigate(preset.url);
+  // Destinations: Movies, Music and Assistant (Settings opens the panel)
+  const launchDestination = (target) => {
+    if (!target) return;
+    if (target === 'assistant') {
+      openAssistant();
+      return;
+    }
+    if (target === 'settings') {
+      openSettings();
+      return;
+    }
+    const url = DESTINATIONS[target];
+    if (url) navigate(url);
+  };
+  document
+    .querySelectorAll('#f0-sidebar-nav-grid [data-target], #achroma-chips [data-target]')
+    .forEach((btn) => {
+      btn.addEventListener('click', () => launchDestination(btn.dataset.target));
     });
-  });
-  addShortcutBtn.addEventListener('click', addShortcut);
-
-  // Sidebar nav
-  document.querySelectorAll('#f0-sidebar-nav-grid [aria-label]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const label = btn.getAttribute('aria-label');
-      if (label === 'Settings') {
-        openSettings();
-        return;
-      }
-      if (label === 'Shop' || label === 'VMs' || label === 'Linkgen') {
-        toast(NOT_IN_BUILD[label.toLowerCase()] || label + ' is not part of this build.');
-        return;
-      }
-      const target = NAV_TARGETS[label];
-      if (target) navigate(target);
-    });
-  });
-
-  // Home category chips
-  document.querySelectorAll('#achroma-chips [data-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.target;
-      if (NOT_IN_BUILD[target]) {
-        toast(NOT_IN_BUILD[target]);
-        return;
-      }
-      const map = { games: 'Games', music: 'Music', movies: 'Movies', ai: 'AI', chat: 'Chat' };
-      const dest = NAV_TARGETS[map[target]];
-      if (dest) navigate(dest);
-    });
-  });
 
   // Layout picker
   layoutClassic.addEventListener('click', () => applyLayout('classic'));
@@ -656,12 +574,6 @@ function bindChrome() {
   });
   layoutModal.addEventListener('click', (event) => {
     if (event.target === layoutModal) closeLayoutPicker();
-  });
-
-  document.querySelectorAll('#achroma-topbar .cn83, #achroma-topbar .cn86').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      toast(btn.classList.contains('cn83') ? NOT_IN_BUILD.plus : NOT_IN_BUILD.sync);
-    });
   });
 
   document.addEventListener('keydown', (event) => {
@@ -767,18 +679,38 @@ function staggerWordmark() {
   });
 }
 
+function applyDeepLink() {
+  let target = null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('url');
+    if (raw) target = normalizeInput(raw);
+  } catch {
+    target = null;
+  }
+  if (!target) return;
+  pendingUrl = target;
+  const tab = tabs[0];
+  if (!tab) return;
+  tab.url = target;
+  tab.title = prettyUrl(target);
+  home.classList.add('is-hidden');
+  view.hidden = false;
+  urlInput.value = target;
+  renderTabs();
+}
+
 function init() {
   applyLayout(prefs.layout);
   staggerWordmark();
   restoreTabs();
-  renderShortcuts();
+  applyDeepLink();
   bindChrome();
   bindSettings();
   setScramjetState('idle');
   animateDots();
   bootScramjet();
-  const version = document.getElementById('achroma-status-build');
-  if (version) version.textContent = 'cgOS build';
+  document.documentElement.dataset.cgosReady = '1';
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -1,6 +1,6 @@
 {
   "name": "cgOS V2",
-  "description": "cgOS web desktop with the Achroma browser (Scramjet + Wisp), Global Chat, Camera and Camera Roll.",
+  "description": "cgOS web desktop with Achroma, Assistant (secure AI chat), cgChess, the App Store, Global Chat, Camera and Camera Roll.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

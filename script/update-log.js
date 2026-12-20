@@ -1,6 +1,18 @@
 /* cgOS Update Log — the releases shown in the Update Log panel. */
 window.CGOS_UPDATES = [
     {
+        version: '4.0.0',
+        date: '2026-12-20',
+        items: [
+            { tag: 'new', text: 'Assistant arrives: a cinematic AI chat app with streaming replies, saved conversations, new-conversation and clear controls. Requests run through a secure backend — the API key never reaches the browser.' },
+            { tag: 'new', text: 'cgChess returns: a premium board, 100+ AI opponents across five tiers, real Stockfish play, cgChess ratings, match history, clocks and private multiplayer lobbies with share codes.' },
+            { tag: 'new', text: 'App Store: a native catalog with featured apps, categories, search, detail pages, real installation and uninstall, updates, and installed apps that survive a refresh.' },
+            { tag: 'changed', text: 'Achroma is now a focused entertainment and AI browser with just Movies, Music and Assistant, and no proxy/status chrome.' },
+            { tag: 'changed', text: 'Quick Launch lists every installed app as an icon and name, and web apps open through Achroma.' },
+            { tag: 'fix', text: 'AI is now called Assistant everywhere: Quick Launch, launcher, window title, App Store and Achroma.' }
+        ]
+    },
+    {
         version: '3.0.1',
         date: '2026-12-20',
         items: [

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cgOS App Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="../../app-catalog.js"></script>
+  <link rel="stylesheet" href="store.css" />
+</head>
+<body>
+  <div class="store">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⌘</span>
+        <div class="brand-text">
+          <div class="brand-name">App Store</div>
+          <div class="brand-sub">cgOS V2</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-glyph" aria-hidden="true">⌕</span>
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Search apps, games and more" aria-label="Search the app catalog" />
+      </div>
+
+      <nav id="nav" class="nav" aria-label="Store sections">
+        <button class="nav-item" data-action="nav" data-view="discover">
+          <span class="nav-glyph" aria-hidden="true">✦</span><span class="nav-label">Discover</span>
+        </button>
+        <button class="nav-item" data-action="nav" data-view="categories">
+          <span class="nav-glyph" aria-hidden="true">▦</span><span class="nav-label">Categories</span>
+        </button>
+        <button class="nav-item" data-action="nav" data-view="installed">
+          <span class="nav-glyph" aria-hidden="true">⬇</span><span class="nav-label">Installed</span>
+        </button>
+        <button class="nav-item" data-action="nav" data-view="updates">
+          <span class="nav-glyph" aria-hidden="true">↻</span><span class="nav-label">Updates</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="mode-note" class="mode-note"></div>
+      </div>
+    </aside>
+
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

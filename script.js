@@ -40,6 +40,222 @@ var APPS = {
     }
 };
 
+/* ------------------------------------------------------------------
+   App Store bridge + installation system
+   The catalog (script/app-catalog.js) is the single source of truth for
+   store listings. Installing registers an app with the shell registry,
+   Quick Launch, the app drawer and the desktop launcher, and persists in
+   localStorage so installed apps survive a refresh.
+------------------------------------------------------------------- */
+
+function catalogEntry(id) {
+    return (window.CGOS_CATALOG_BY_ID && window.CGOS_CATALOG_BY_ID[id]) || null;
+}
+
+function catalogIcon(id, fallback) {
+    var entry = catalogEntry(id);
+    return entry ? entry.icon : fallback;
+}
+
+APPS['assistant'] = {
+    title: 'Assistant',
+    desc: 'AI companion',
+    path: 'script/Apps/Assistant/index.html',
+    icon: catalogIcon('assistant'),
+    pinned: true
+};
+APPS['chess'] = {
+    title: 'cgChess',
+    desc: 'Cinematic chess',
+    path: 'script/Apps/Chess/index.html',
+    icon: catalogIcon('chess'),
+    pinned: true
+};
+APPS['appstore'] = {
+    title: 'App Store',
+    desc: 'Discover apps',
+    path: 'script/Apps/AppStore/index.html',
+    icon: catalogIcon('appstore'),
+    pinned: true
+};
+APPS['movies'] = {
+    title: 'Movies',
+    desc: 'Cinejoy streaming',
+    webUrl: 'https://cinejoy.pk',
+    path: 'script/Apps/Achroma/index.html',
+    icon: catalogIcon('movies'),
+    pinned: true
+};
+APPS['music'] = {
+    title: 'Music',
+    desc: 'Music streaming',
+    webUrl: 'https://music.youtube.com',
+    path: 'script/Apps/Achroma/index.html',
+    icon: catalogIcon('music'),
+    pinned: true
+};
+
+var INSTALLED_KEY = 'cgos_installed_v1';
+var INSTALLED_VERSIONS_KEY = 'cgos_installed_versions_v1';
+var CORE_APP_IDS = ['achroma', 'settings', 'appstore'];
+
+function defaultInstalledIds() {
+    var ids = [];
+    var catalog = window.CGOS_CATALOG || [];
+    for (var i = 0; i < catalog.length; i++) {
+        var entry = catalog[i];
+        if (entry.kind === 'native' || entry.id === 'movies' || entry.id === 'music') ids.push(entry.id);
+    }
+    return ids;
+}
+
+function loadInstalledIds() {
+    var ids = null;
+    try {
+        ids = JSON.parse(localStorage.getItem(INSTALLED_KEY) || 'null');
+    } catch (err) {
+        ids = null;
+    }
+    if (!Array.isArray(ids)) ids = defaultInstalledIds();
+    ids = ids.filter(function (id) { return Boolean(catalogEntry(id)); });
+    for (var i = 0; i < CORE_APP_IDS.length; i++) {
+        if (ids.indexOf(CORE_APP_IDS[i]) === -1) ids.push(CORE_APP_IDS[i]);
+    }
+    return ids;
+}
+
+var installedIds = loadInstalledIds();
+
+var installedVersions = {};
+try {
+    installedVersions = JSON.parse(localStorage.getItem(INSTALLED_VERSIONS_KEY) || '{}') || {};
+} catch (err) {
+    installedVersions = {};
+}
+
+function persistInstalled() {
+    localStorage.setItem(INSTALLED_KEY, JSON.stringify(installedIds));
+    localStorage.setItem(INSTALLED_VERSIONS_KEY, JSON.stringify(installedVersions));
+}
+
+function isAppInstalled(id) {
+    return installedIds.indexOf(id) !== -1;
+}
+
+function shellAppId(id) {
+    var entry = catalogEntry(id);
+    return entry && entry.kind === 'native' ? entry.nativeId : id;
+}
+
+function registerInstalledApps() {
+    for (var i = 0; i < installedIds.length; i++) {
+        var id = installedIds[i];
+        var entry = catalogEntry(id);
+        if (!entry) continue;
+        if (entry.kind === 'native') {
+            if (APPS[entry.nativeId]) APPS[entry.nativeId].storeId = id;
+            continue;
+        }
+        if (entry.kind === 'web' && !APPS[id]) {
+            APPS[id] = {
+                title: entry.name,
+                desc: entry.tagline,
+                webUrl: entry.url,
+                path: 'script/Apps/Achroma/index.html',
+                icon: entry.icon,
+                pinned: false,
+                storeId: id
+            };
+        }
+    }
+    for (var j = 0; j < installedIds.length; j++) {
+        var entry2 = catalogEntry(installedIds[j]);
+        if (entry2 && !installedVersions[installedIds[j]]) installedVersions[installedIds[j]] = entry2.version;
+    }
+}
+
+function installStoreApp(id) {
+    var entry = catalogEntry(id);
+    if (!entry) return { ok: false, reason: 'That app is not in the catalog.' };
+    if (entry.kind === 'soon') return { ok: false, reason: 'This app is coming soon and cannot be installed yet.' };
+    if (isAppInstalled(id)) return { ok: false, reason: 'Already installed.' };
+
+    installedIds.push(id);
+    installedVersions[id] = entry.version;
+    registerInstalledApps();
+    persistInstalled();
+    renderUI();
+    showNotification(entry.name + ' installed', 'Find it in Quick Launch, the app drawer or the App Store.');
+    return { ok: true, id: id };
+}
+
+function removeDesktopApp(id) {
+    var changed = false;
+    for (var i = desktopLayout.length - 1; i >= 0; i--) {
+        var item = desktopLayout[i];
+        if (item.type === 'app' && item.id === id) {
+            desktopLayout.splice(i, 1);
+            changed = true;
+        } else if (item.type === 'folder' && Array.isArray(item.apps)) {
+            var before = item.apps.length;
+            item.apps = item.apps.filter(function (a) { return a !== id; });
+            if (item.apps.length !== before) changed = true;
+            if (item.apps.length === 0) {
+                desktopLayout.splice(i, 1);
+            }
+        }
+    }
+    if (changed) {
+        localStorage.setItem('cgos_desktop_v1', JSON.stringify(desktopLayout));
+        loadDesktop();
+    }
+}
+
+function uninstallStoreApp(id) {
+    var entry = catalogEntry(id);
+    if (!entry) return { ok: false, reason: 'That app is not in the catalog.' };
+    if (CORE_APP_IDS.indexOf(id) !== -1) {
+        return { ok: false, reason: entry.name + ' is a system app and cannot be removed.' };
+    }
+    if (!isAppInstalled(id)) return { ok: false, reason: 'That app is not installed.' };
+
+    installedIds = installedIds.filter(function (installed) { return installed !== id; });
+    delete installedVersions[id];
+    var appId = shellAppId(id);
+    if (APPS[appId]) APPS[appId].pinned = false;
+    if (entry.kind === 'web') delete APPS[appId];
+    syncPins();
+    var win = document.getElementById('win-' + appId);
+    if (win) win.remove();
+    if (activeWindowId === appId) activeWindowId = null;
+    removeDesktopApp(appId);
+    persistInstalled();
+    renderUI();
+    showNotification(entry.name + ' removed', 'You can reinstall it any time from the App Store.');
+    return { ok: true, id: id };
+}
+
+function launchStoreApp(id) {
+    var entry = catalogEntry(id);
+    if (!entry) return { ok: false, reason: 'That app is not in the catalog.' };
+    if (entry.kind === 'soon') return { ok: false, reason: 'This app is not available yet.' };
+    if (!isAppInstalled(id)) return { ok: false, reason: 'Install the app first.' };
+    toggleApp(shellAppId(id));
+    return { ok: true, id: id };
+}
+
+window.cgosStore = {
+    catalog: window.CGOS_CATALOG || [],
+    list: function () { return installedIds.slice(); },
+    isInstalled: function (id) { return isAppInstalled(id); },
+    install: function (id) { return installStoreApp(id); },
+    uninstall: function (id) { return uninstallStoreApp(id); },
+    launch: function (id) { return launchStoreApp(id); },
+    version: function (id) { return installedVersions[id] || null; }
+};
+
+registerInstalledApps();
+
 var savedPins = localStorage.getItem('cgos_pins_v1');
 if(savedPins) {
     let p = JSON.parse(savedPins);
@@ -188,7 +404,7 @@ function renderUI() {
     let pHTML = '';
     
     for(let id in APPS) {
-        if(APPS[id].pinned) {
+        if(APPS[id].pinned && isAppInstalled(id)) {
             dHTML += '<div class="dock-item" data-id="'+id+'" onmousedown="DragSystem.start(event,this,\'dock\',\''+id+'\')" onclick="toggleApp(\''+id+'\')" oncontextmenu="openDockCtx(event, \''+id+'\')"><img src="'+APPS[id].icon+'"></div>';
             pHTML += '<div class="pinned-item" onclick="toggleApp(\''+id+'\')"><img src="'+APPS[id].icon+'"><span>'+APPS[id].title+'</span></div>';
         }
@@ -204,11 +420,13 @@ function renderQuickLaunch() {
     let list = document.getElementById('quick-launch-list');
     if(!list) return;
     let html = '';
-    for(let id in APPS) {
+    for(let i = 0; i < installedIds.length; i++) {
+        let id = shellAppId(installedIds[i]);
         let a = APPS[id];
+        if(!a) continue;
         html += '<div class="sidebar__card" role="button" tabindex="0" onclick="toggleApp(\'' + id + '\')">'
-            + '<img class="sidebar__icon" src="' + a.icon + '" alt="' + a.title + ' Icon">'
-            + '<div class="sidebar__info"><strong>' + a.title + '</strong><small>' + (a.desc || '') + '</small></div>'
+            + '<img class="sidebar__icon" src="' + a.icon + '" alt="' + a.title + ' icon">'
+            + '<div class="sidebar__info"><strong>' + a.title + '</strong></div>'
             + '</div>';
     }
     list.innerHTML = html;
@@ -362,7 +580,7 @@ window.unlockSystem = function() {
             if(bV && bV.style.display !== 'none') bV.play().catch(function(e){});
         }
         if(!welcomeShown) {
-            showNotification("Welcome To cgOS V2", "Achroma is ready — swipe up any time to lock again.");
+            showNotification("Welcome To cgOS V2", "Assistant, cgChess and the App Store are ready — swipe up any time to lock again.");
             welcomeShown = true;
         }
     }, 420);
@@ -791,6 +1009,7 @@ function populateDrawer() {
     let g = document.getElementById('drawer-grid');
     g.innerHTML = '';
     for(let key in APPS) {
+        if(!isAppInstalled(key)) continue;
         let a = APPS[key];
         let d = document.createElement('div');
         d.className = 'drawer-item';
@@ -830,7 +1049,57 @@ function toggleAppDrawer() {
     }
 }
 
+function sendAchromaNavigate(url) {
+    let frame = document.getElementById('frame-achroma');
+    if(!frame || !frame.contentWindow) return false;
+    frame.contentWindow.postMessage({ type: 'cgos:navigate', url: url }, window.location.origin);
+    return true;
+}
+
+function setWindowTitle(id, title) {
+    let win = document.getElementById('win-' + id);
+    if(!win) return;
+    let label = win.querySelector('.win-title');
+    if(label) label.textContent = title;
+}
+
+function openWebDestination(id) {
+    let a = APPS[id];
+    if(!a || !a.webUrl) return;
+    let existing = document.getElementById('win-achroma');
+
+    if(existing) {
+        existing.classList.remove('minimized');
+        existing.classList.add('active');
+        existing.style.zIndex = ++highestZ;
+        activeWindowId = 'achroma';
+        startImmersiveMode(existing);
+        setWindowTitle('achroma', a.title);
+        sendAchromaNavigate(a.webUrl);
+        return;
+    }
+
+    openWindow('achroma');
+    setWindowTitle('achroma', a.title);
+    let frame = document.getElementById('frame-achroma');
+    if(!frame) return;
+    let send = function() { sendAchromaNavigate(a.webUrl); };
+    frame.addEventListener('load', function() { setTimeout(send, 180); }, { once: true });
+    setTimeout(send, 1400);
+    setTimeout(send, 3200);
+}
+
 function toggleApp(id) {
+    let appDef = APPS[id];
+    if(!appDef) return;
+    if(appDef.webUrl) {
+        openWebDestination(id);
+        return;
+    }
+    if(!isAppInstalled(id)) {
+        showNotification('Not installed', appDef.title + ' is not installed. Open the App Store to add it.');
+        return;
+    }
     let w = document.getElementById('win-' + id);
     if(w) {
         if(w.classList.contains('minimized')) {
@@ -905,6 +1174,12 @@ function renderSettingsApp(id) {
 }
 
 function openWindow(id) {
+    let appDef = APPS[id];
+    if(appDef && appDef.webUrl) {
+        openWebDestination(id);
+        return;
+    }
+    if(!isAppInstalled(id)) return;
     let m = document.getElementById('start-menu');
     if(m) {
         m.classList.remove('open');
